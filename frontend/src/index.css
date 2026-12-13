@@ -88,12 +88,11 @@
   font-weight: 500;
 }
 .cp-sidebar-logo {
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  width: 40px;
+  height: 40px;
+  border: 0;
   border-radius: 10px;
-  color: #ECFDF5 !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: transparent !important;
   box-shadow: none !important;
 }
 .cp-sidebar .cp-role-label,

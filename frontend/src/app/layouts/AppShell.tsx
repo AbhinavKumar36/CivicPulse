@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
-  Activity as CivicMark,
   AlertOctagon,
   Building2,
   ClipboardList,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { CivicPulseLogo } from "@/components/shared/CivicPulseLogo";
 import { DemoRoleBanner } from "@/components/shared/DemoRoleBanner";
 import { civicApi } from "@/lib/api/client";
 import { useCivicWebSocket } from "@/lib/websocket/useCivicWebSocket";
@@ -93,8 +93,8 @@ export function AppShell({
             cn(
               "cp-nav-link flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
               isActive
-                ? "cp-nav-link-active bg-gov-blue text-white shadow-sm"
-                : "cp-nav-link-idle text-secondary-text hover:bg-muted hover:text-primary-text"
+                ? "cp-nav-link-active bg-white/15 text-white shadow-sm"
+                : "cp-nav-link-idle text-slate-200 hover:bg-white/10 hover:text-white"
             )
           }
         >
@@ -112,24 +112,24 @@ export function AppShell({
         {/* Desktop Sidebar (CivicLensV2 260px rail) */}
         <aside
           aria-label="Sidebar navigation"
-          className="cp-sidebar hidden md:flex md:w-64 md:flex-col md:px-4 md:py-5 shrink-0"
+          className="cp-sidebar hidden md:flex md:w-64 md:flex-col md:px-4 md:py-5 shrink-0 bg-[#122E27] text-slate-100"
         >
-          <Link to="/" className="cp-sidebar-brand flex items-center gap-3 px-2 pb-5 border-b border-border">
-            <div className="cp-sidebar-logo flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gov-blue to-civic-emerald text-white font-bold shadow-sm">
-              <CivicMark className="h-5 w-5" aria-hidden="true" />
+          <Link to="/" className="cp-sidebar-brand flex items-center gap-3 px-2 pb-5 border-b border-white/15">
+            <div className="cp-sidebar-logo flex h-10 w-10 items-center justify-center rounded-xl shrink-0">
+              <CivicPulseLogo className="h-10 w-10" />
             </div>
             <div>
-              <span className="block text-base font-extrabold tracking-tight text-primary-text leading-none">
+              <span className="block text-base font-extrabold tracking-tight text-white leading-none">
                 Civic Pulse
               </span>
-              <span className="mt-1 block text-[11px] font-medium text-civic-emerald-deep">
+              <span className="mt-1 block text-[11px] font-medium text-emerald-200">
                 Cleaner Cities, Brighter Tomorrow.
               </span>
             </div>
           </Link>
 
           <div className="mt-4 px-2">
-            <span className="cp-role-label inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gov-blue">
+            <span className="cp-role-label inline-flex items-center rounded-md bg-white/10 border border-amber-300/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
               {ROLE_BADGE[area]}
             </span>
           </div>
@@ -138,8 +138,8 @@ export function AppShell({
             {renderLinks()}
           </nav>
 
-          <div className="cp-connection-card mt-6 rounded-xl border border-emerald-200 bg-soft-green p-3 text-xs space-y-1">
-            <div className="flex items-center gap-1.5 font-semibold text-civic-emerald-deep">
+          <div className="cp-connection-card mt-6 rounded-xl border border-white/15 bg-white/10 p-3 text-xs space-y-1 text-slate-100">
+            <div className="flex items-center gap-1.5 font-semibold text-amber-200">
               <ShieldCheck className="h-4 w-4" />
               <span>
                 {health?.status === "ok"
@@ -149,7 +149,7 @@ export function AppShell({
                   : "Connecting..."}
               </span>
             </div>
-            <p className="text-[11px] text-secondary-text">
+            <p className="text-[11px] text-slate-300">
               Bhubaneswar Pilot • 67 GeoJSON Wards Active
             </p>
           </div>
@@ -209,14 +209,17 @@ export function AppShell({
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="cp-mobile-drawer relative z-10 flex w-72 flex-col bg-surface p-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <span className="font-bold text-primary-text">Civic Pulse</span>
+          <div className="cp-mobile-drawer relative z-10 flex w-72 flex-col bg-[#122E27] text-slate-100 p-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-white/15 pb-3">
+              <div className="flex items-center gap-2.5">
+                <CivicPulseLogo className="h-7 w-7" />
+                <span className="font-bold text-white">Civic Pulse</span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="rounded-lg p-1 text-muted-text hover:bg-muted"
+                className="rounded-lg p-1 text-slate-200 hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>

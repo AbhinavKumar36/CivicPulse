@@ -75,19 +75,19 @@ export function DemoRoleBanner() {
   });
 
   return (
-    <div className="cp-demo-banner relative border-b border-border bg-blue-50/80 text-primary-text">
+    <div className="cp-demo-banner relative border-b border-emerald-900 bg-[#0F2922] text-slate-100">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 font-semibold text-white">
-            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            <ShieldAlert className="h-3.5 w-3.5 text-amber-100" aria-hidden="true" />
             DEMO MODE
           </span>
-          <span className="text-secondary-text">
+          <span className="text-slate-200">
             Bhubaneswar Pilot • Simulated Role Switcher &amp; Mock DigiLocker
           </span>
           {context?.active_persona ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-0.5 font-medium text-primary-text">
-              <UserCheck className="h-3.5 w-3.5 text-civic-emerald" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2.5 py-0.5 font-medium text-white">
+              <UserCheck className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
               {context.active_persona.display_name}
             </span>
           ) : null}
@@ -101,9 +101,9 @@ export function DemoRoleBanner() {
               setNotifOpen(false);
             }}
             aria-label="Accessibility preferences"
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-secondary-text hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
           >
-            <Eye className="h-3.5 w-3.5 text-gov-blue" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
             <span className="hidden sm:inline">Accessibility</span>
           </button>
 
@@ -114,9 +114,9 @@ export function DemoRoleBanner() {
               setA11yOpen(false);
             }}
             aria-label={`Notifications (${unreadCount} unread)`}
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary-text hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
           >
-            <Bell className="h-3.5 w-3.5 text-gov-blue" aria-hidden="true" />
+            <Bell className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
             <span>{unreadCount} unread</span>
           </button>
 
@@ -128,7 +128,7 @@ export function DemoRoleBanner() {
             value={activeRole || "citizen"}
             disabled={switchMutation.isPending || !roles?.length}
             onChange={(e) => switchMutation.mutate(e.target.value as DemoRole)}
-            className="rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary-text"
+            className="rounded-md border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-medium text-white"
           >
             {(roles || []).map((p) => (
               <option key={p.id} value={p.role}>

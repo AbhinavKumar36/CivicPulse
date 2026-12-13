@@ -10,7 +10,7 @@ import {
   Map,
   ShieldCheck,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { DemoRoleBanner } from "@/components/shared/DemoRoleBanner";
 import { civicApi } from "@/lib/api/client";
 import { useCivicWebSocket } from "@/lib/websocket/useCivicWebSocket";
@@ -78,9 +78,9 @@ export function AppShell({
         )}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-accent text-white font-bold">
-              CP
+          <Link to="/" className="flex items-center gap-3 hover:opacity-90">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-teal-500 text-slate-950 font-bold">
+              CL
             </div>
             <div>
               <h1 className="text-base font-semibold leading-tight">{title}</h1>
@@ -93,7 +93,7 @@ export function AppShell({
                 {subtitle}
               </p>
             </div>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-3">
             <nav className="hidden sm:flex items-center gap-1">
@@ -131,7 +131,7 @@ export function AppShell({
               )}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              {health?.status === "ok" ? (wsConnected ? "API + Live WS" : "API + SQLite OK") : "Connecting..."}
+              {health?.status === "ok" ? (wsConnected ? "Supabase + Realtime" : "Supabase Connected") : "Connecting..."}
             </span>
           </div>
         </div>

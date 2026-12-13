@@ -6,6 +6,7 @@ import { CitizenOverviewPage } from "@/features/citizen/CitizenOverviewPage";
 import { CitizenReportPage } from "@/features/citizen/CitizenReportPage";
 import { CitizenReportsPage } from "@/features/citizen/CitizenReportsPage";
 import { DepartmentDashboardPage } from "@/features/department/DepartmentDashboardPage";
+import { LandingPage } from "@/features/landing/LandingPage";
 import { OperatorDashboardPage } from "@/features/operator/OperatorDashboardPage";
 import { OperatorEmergenciesPage } from "@/features/operator/OperatorEmergenciesPage";
 import { OperatorMapPage } from "@/features/operator/OperatorMapPage";
@@ -23,9 +24,9 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
-          <Route path="/" element={<Navigate to="/citizen" replace />} />
+          <Route path="/" element={<LandingPage />} />
 
           <Route
             path="/citizen"

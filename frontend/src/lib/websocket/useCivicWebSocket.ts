@@ -1,74 +1,78 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 
 export function useCivicWebSocket() {
   const queryClient = useQueryClient();
   const [connected, setConnected] = useState(false);
-  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    let active = true;
-    let ws: WebSocket | null = null;
-
-    const connect = () => {
-      if (!active) return;
-      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const wsUrl = `${proto}//${window.location.host}/ws`;
-      try {
-        ws = new WebSocket(wsUrl);
-      } catch {
-        return;
-      }
-
-      ws.onopen = () => {
-        if (active) setConnected(true);
-      };
-
-      ws.onmessage = (ev) => {
-        try {
-          const msg = JSON.parse(ev.data) as { event?: string };
-          const evt = msg.event || "";
-          if (evt.startsWith("issue.") || evt.startsWith("assignment.")) {
-            queryClient.invalidateQueries({ queryKey: ["issues"] });
-            queryClient.invalidateQueries({ queryKey: ["issue-detail"] });
-            queryClient.invalidateQueries({ queryKey: ["assignments"] });
-            queryClient.invalidateQueries({ queryKey: ["hotspots"] });
-          }
-          if (
-            evt.startsWith("sos.") ||
-            evt.startsWith("department.") ||
-            evt.startsWith("responder.")
-          ) {
-            queryClient.invalidateQueries({ queryKey: ["emergency-incidents"] });
-            queryClient.invalidateQueries({ queryKey: ["emergency-incident"] });
-            queryClient.invalidateQueries({ queryKey: ["emergency-dispatches"] });
-          }
-          if (evt === "notification.created") {
-            queryClient.invalidateQueries({ queryKey: ["notifications"] });
-          }
-        } catch {
-          // ignore malformed frames
+    const channel = supabase
+      .channel("civiclens-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "issues" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["issues"] });
+          queryClient.invalidateQueries({ queryKey: ["issue-detail"] });
+          queryClient.invalidateQueries({ queryKey: ["hotspots"] });
         }
-      };
-
-      ws.onclose = () => {
-        if (active) {
-          setConnected(false);
-          timerRef.current = window.setTimeout(connect, 4000);
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "issue_assignments" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["assignments"] });
+          queryClient.invalidateQueries({ queryKey: ["issues"] });
+          queryClient.invalidateQueries({ queryKey: ["issue-detail"] });
         }
-      };
-
-      ws.onerror = () => {
-        ws?.close();
-      };
-    };
-
-    connect();
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "emergency_incidents" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["emergency-incidents"] });
+          queryClient.invalidateQueries({ queryKey: ["emergency-incident"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "sos_activations" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["emergency-incidents"] });
+          queryClient.invalidateQueries({ queryKey: ["emergency-incident"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "department_acknowledgements" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["emergency-incidents"] });
+          queryClient.invalidateQueries({ queryKey: ["emergency-incident"] });
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "responder_dispatches" },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["emergency-incidents"] });
+          queryClient.invalidateQueries({ queryKey: ["emergency-incident"] });
+          queryClient.invalidateQueries({ queryKey: ["emergency-dispatches"] });
+        }
+      )
+      .subscribe((status) => {
+        setConnected(status === "SUBSCRIBED");
+      });
 
     return () => {
-      active = false;
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-      ws?.close();
+      supabase.removeChannel(channel);
     };
   }, [queryClient]);
 

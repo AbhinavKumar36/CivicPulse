@@ -7,7 +7,7 @@ import {
 import { Link } from "react-router-dom";
 import { civicApi } from "@/lib/api/client";
 import { geminiApi } from "@/lib/ai/geminiClient";
-import { CivicPulseLogo } from "@/components/shared/CivicPulseLogo";
+import { CivicPulseLogo, CivicPulseWordmark } from "@/components/shared/CivicPulseLogo";
 
 const PATHWAYS = [
   { label: "Flooding & storms", icon: Waves, to: "/citizen/emergency" },
@@ -88,8 +88,8 @@ export function LandingPage() {
 
       <header className="cp-header">
         <Link to="/" className="cp-brand" aria-label="Civic Pulse home">
-          <span className="cp-brand-mark !bg-transparent !shadow-none"><CivicPulseLogo className="h-10 w-10" /></span>
-          <span className="cp-brand-words">civic<span>pulse</span><small>BHUBANESWAR • ODISHA</small></span>
+          <CivicPulseLogo className="h-10 w-10" />
+          <CivicPulseWordmark className="h-10 w-auto mix-blend-multiply" />
         </Link>
         <nav aria-label="Main navigation" className="cp-main-nav"><a href="#how-it-works">How it works</a><a href="#what-we-cover">What we cover</a><a href="#the-desks">Explore the platform</a></nav>
         <Link className="cp-header-action" to="/citizen/report">Make a civic report <ArrowRight size={15} /></Link>
@@ -151,7 +151,7 @@ export function LandingPage() {
         <section className="cp-footer-cta"><div><span className="cp-kicker cp-kicker-light"><span /> YOUR CITY, MORE CLEARLY CONNECTED</span><h2>Start with what<br />you know.</h2><p>A few real details can give someone the context they need to respond.</p></div><div className="cp-footer-actions"><Link to="/citizen/emergency" className="cp-button cp-button-light"><CircleAlert size={16} /> Report an emergency <ArrowRight size={16} /></Link><Link to="/citizen/report" className="cp-footer-secondary">Or report a civic issue <ArrowRight size={15} /></Link><span className="cp-footer-ai"><span className="cp-config-dot" /> Gemini {gemini?.configured ? "advisory available" : "advisory status unknown"}<span> · </span> {health?.status === "ok" ? "civic database connected" : "database connection not confirmed"}</span></div></section>
       </main>
 
-      <footer className="cp-footer"><Link to="/" className="cp-footer-brand"><span className="cp-brand-mark !bg-transparent !shadow-none"><CivicPulseLogo className="h-7 w-7" /></span> civic<span>pulse</span></Link><span>BHUBANESWAR, ODISHA <span className="cp-footer-dot">·</span> AN OPERATIONAL DEMONSTRATION</span><Link to="/operator" className="cp-footer-operator">OPERATOR WORKSPACE <ArrowRight size={13} /></Link></footer>
+      <footer className="cp-footer"><Link to="/" className="cp-footer-brand"><CivicPulseLogo className="h-7 w-7" /><CivicPulseWordmark className="h-7 w-auto mix-blend-multiply" /></Link><span>BHUBANESWAR, ODISHA <span className="cp-footer-dot">·</span> AN OPERATIONAL DEMONSTRATION</span><Link to="/operator" className="cp-footer-operator">OPERATOR WORKSPACE <ArrowRight size={13} /></Link></footer>
       <div className="cp-prototype-disclaimer"><ShieldAlert size={13} /> Demonstration environment. Authentication, responder locations and dispatch are simulated. Gemini suggestions are advisory and require human verification.</div>
     </div>
   );

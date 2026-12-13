@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { CivicPulseLogo } from "@/components/shared/CivicPulseLogo";
+import { CivicPulseLogo, CivicPulseWordmark } from "@/components/shared/CivicPulseLogo";
 import { DemoRoleBanner } from "@/components/shared/DemoRoleBanner";
 import { civicApi } from "@/lib/api/client";
 import { useCivicWebSocket } from "@/lib/websocket/useCivicWebSocket";
@@ -114,18 +114,12 @@ export function AppShell({
           aria-label="Sidebar navigation"
           className="cp-sidebar hidden md:flex md:w-64 md:flex-col md:px-4 md:py-5 shrink-0 bg-[#122E27] text-slate-100"
         >
-          <Link to="/" className="cp-sidebar-brand flex items-center gap-3 px-2 pb-5 border-b border-white/15">
-            <div className="cp-sidebar-logo flex h-10 w-10 items-center justify-center rounded-xl shrink-0">
-              <CivicPulseLogo className="h-10 w-10" />
-            </div>
-            <div>
-              <span className="block text-base font-extrabold tracking-tight text-white leading-none">
-                Civic Pulse
-              </span>
-              <span className="mt-1 block text-[11px] font-medium text-emerald-200">
-                Cleaner Cities, Brighter Tomorrow.
-              </span>
-            </div>
+          <Link
+            to="/"
+            className="cp-sidebar-brand flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 shadow-sm hover:bg-slate-50 transition-colors"
+          >
+            <CivicPulseLogo className="h-9 w-9 shrink-0" />
+            <CivicPulseWordmark className="h-9 w-auto min-w-0" />
           </Link>
 
           <div className="mt-4 px-2">
@@ -211,9 +205,9 @@ export function AppShell({
           />
           <div className="cp-mobile-drawer relative z-10 flex w-72 flex-col bg-[#122E27] text-slate-100 p-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-white/15 pb-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 rounded-lg bg-white px-2 py-1">
                 <CivicPulseLogo className="h-7 w-7" />
-                <span className="font-bold text-white">Civic Pulse</span>
+                <CivicPulseWordmark className="h-7 w-auto" />
               </div>
               <button
                 type="button"

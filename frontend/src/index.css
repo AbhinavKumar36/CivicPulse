@@ -96,13 +96,14 @@
   background: rgba(255, 255, 255, 0.1) !important;
   box-shadow: none !important;
 }
-.cp-role-label {
+.cp-sidebar .cp-role-label,
+.cp-mobile-drawer .cp-role-label {
   margin: 14px 4px 4px;
   padding: 6px 10px;
-  border-color: rgba(253, 224, 142, 0.35) !important;
+  border-color: rgba(253, 224, 142, 0.4) !important;
   border-radius: 6px !important;
   color: #FDE68A !important;
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em;
@@ -111,7 +112,8 @@
 .cp-sidebar nav {
   padding-top: 12px;
 }
-.cp-nav-link {
+.cp-sidebar .cp-nav-link,
+.cp-mobile-drawer .cp-nav-link {
   min-height: 42px;
   gap: 11px;
   padding: 10px 12px;
@@ -121,37 +123,42 @@
   font-weight: 500 !important;
   transition: background-color 150ms ease, color 150ms ease;
 }
-.cp-nav-link svg {
-  color: #A7F3D0;
+.cp-sidebar .cp-nav-link svg,
+.cp-mobile-drawer .cp-nav-link svg {
+  color: #A7F3D0 !important;
 }
-.cp-nav-link-idle:hover {
+.cp-sidebar .cp-nav-link-idle:hover,
+.cp-mobile-drawer .cp-nav-link-idle:hover {
   color: #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
 }
-.cp-nav-link-active,
-.cp-nav-link-active:hover {
+.cp-sidebar .cp-nav-link-active,
+.cp-sidebar .cp-nav-link-active:hover,
+.cp-mobile-drawer .cp-nav-link-active,
+.cp-mobile-drawer .cp-nav-link-active:hover {
   border-left: 3px solid #34D399;
   color: #FFFFFF !important;
-  background: rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
-.cp-nav-link-active svg {
-  color: #6EE7B7;
+.cp-sidebar .cp-nav-link-active svg,
+.cp-mobile-drawer .cp-nav-link-active svg {
+  color: #6EE7B7 !important;
 }
-.cp-connection-card {
+.cp-sidebar .cp-connection-card {
   margin-top: auto !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
   border-radius: 10px !important;
-  color: #F1F5F9;
+  color: #F1F5F9 !important;
   background: rgba(255, 255, 255, 0.08) !important;
   font-size: 12.5px;
 }
-.cp-connection-card > div {
+.cp-sidebar .cp-connection-card > div {
   color: #FDE68A !important;
   font-weight: 600;
 }
-.cp-connection-card > p {
+.cp-sidebar .cp-connection-card > p {
   color: #CBD5E1 !important;
   font-size: 12px;
   line-height: 1.5;
@@ -207,10 +214,10 @@
   font-family: var(--cp-font-display);
   font-weight: 600;
 }
-.cp-workspace .text-secondary-text {
+.cp-workspace-body .text-secondary-text {
   color: #334155 !important;
 }
-.cp-workspace .text-muted-text {
+.cp-workspace-body .text-muted-text {
   color: #475569 !important;
 }
 .cp-workspace .cp-card {
@@ -222,18 +229,18 @@
 .cp-workspace .cp-card:hover {
   border-color: #CBD5E1;
 }
-.cp-workspace .bg-blue-50,
-.cp-workspace .bg-blue-50\/50,
-.cp-workspace .bg-blue-50\/60,
-.cp-workspace .bg-blue-50\/70,
-.cp-workspace .bg-blue-50\/80 {
+.cp-workspace-body .bg-blue-50,
+.cp-workspace-body .bg-blue-50\/50,
+.cp-workspace-body .bg-blue-50\/60,
+.cp-workspace-body .bg-blue-50\/70,
+.cp-workspace-body .bg-blue-50\/80 {
   background-color: #EFF6FF !important;
 }
-.cp-workspace .border-blue-200 {
+.cp-workspace-body .border-blue-200 {
   border-color: #BFDBFE !important;
 }
-.cp-workspace .text-blue-700,
-.cp-workspace .text-blue-800 {
+.cp-workspace-body .text-blue-700,
+.cp-workspace-body .text-blue-800 {
   color: #1E40AF !important;
 }
 .cp-workspace [class*="shadow-"] {
@@ -279,47 +286,66 @@
   font-family: var(--cp-font-sans);
 }
 
-.cp-demo-banner {
+.cp-workspace .cp-demo-banner {
   z-index: 30;
   border-bottom: 1px solid #1E3A32 !important;
   color: #F8FAFC !important;
-  background: #122E27 !important;
+  background: #0F2922 !important;
 }
-.cp-demo-banner > div {
+.cp-workspace .cp-demo-banner > div {
   max-width: 1440px;
   min-height: 46px;
   padding-right: 20px;
   padding-left: 20px;
   font-size: 13px;
 }
-.cp-demo-banner > div > div:first-child > span:first-child {
+.cp-workspace .cp-demo-banner .text-secondary-text {
+  color: #E2E8F0 !important;
+}
+.cp-workspace .cp-demo-banner > div > div:first-child > span:first-child {
   border-radius: 6px !important;
-  color: #FEF08A !important;
-  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+  background: #D97706 !important;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
-.cp-demo-banner > div > div:first-child > span:first-child svg {
-  color: #FACC15;
+.cp-workspace .cp-demo-banner > div > div:first-child > span:first-child svg {
+  color: #FEF08A;
 }
-.cp-demo-banner > div > div:nth-child(2) button,
-.cp-demo-banner > div > div:nth-child(2) select {
+.cp-workspace .cp-demo-banner > div > div:first-child > span:nth-child(3) {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+.cp-workspace .cp-demo-banner > div > div:first-child > span:nth-child(3) svg {
+  color: #6EE7B7 !important;
+}
+.cp-workspace .cp-demo-banner > div > div:nth-child(2) button,
+.cp-workspace .cp-demo-banner > div > div:nth-child(2) select {
   min-height: 32px;
-  border-color: rgba(255, 255, 255, 0.25) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
   border-radius: 6px !important;
-  color: #F8FAFC !important;
-  background: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.12) !important;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
 }
-.cp-demo-banner > div > div:nth-child(2) svg {
+.cp-workspace .cp-demo-banner > div > div:nth-child(2) select option {
+  background: #122E27;
+  color: #FFFFFF;
+}
+.cp-workspace .cp-demo-banner > div > div:nth-child(2) button:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+.cp-workspace .cp-demo-banner > div > div:nth-child(2) svg {
   color: #FDE68A !important;
 }
-.cp-demo-banner [class*=absolute] {
+.cp-workspace .cp-demo-banner [class*=absolute] {
   border-color: #CBD5E1;
   border-radius: 10px;
   background-color: #FFFFFF;
+  color: #0F172A;
 }
 
 .cp-mobile-drawer {

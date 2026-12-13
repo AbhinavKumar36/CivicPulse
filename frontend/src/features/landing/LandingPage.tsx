@@ -1,300 +1,93 @@
+import { useQuery } from "@tanstack/react-query";
 import {
-  Activity,
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  HardHat,
-  Layers,
-  MapPin,
-  Radio,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Users,
+  Activity, ArrowDownRight, ArrowRight, AudioLines, BadgeCheck, Building2,
+  ChevronRight, CircleAlert, Clock3, FileImage, HeartPulse, MapPin, MessageSquareText,
+  Shield, ShieldAlert, Sparkles, Waves,
 } from "lucide-react";
-import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/Button";
+import { civicApi } from "@/lib/api/client";
+import { geminiApi } from "@/lib/ai/geminiClient";
 
-const LazyCity3D = lazy(() =>
-  import("@/components/three/BhubaneswarCity3D").then((m) => ({
-    default: m.BhubaneswarCity3D,
-  }))
-);
+const PATHWAYS = [
+  { label: "Flooding & storms", icon: Waves, to: "/citizen/emergency" },
+  { label: "Road safety", icon: Activity, to: "/citizen/emergency" },
+  { label: "Medical help", icon: HeartPulse, to: "/citizen/emergency" },
+  { label: "Roads & services", icon: Building2, to: "/citizen/report" },
+];
 
-const ROLES = [
-  {
-    title: "Citizen Portal",
-    to: "/citizen",
-    icon: Users,
-    badge: "Public Service",
-    color: "text-civic-emerald bg-soft-green border-emerald-200",
-    desc: "Conversational Gemini AI reporting, map/GPS pinning, photo evidence, and live status tracking.",
-  },
-  {
-    title: "Operator Command Center",
-    to: "/operator",
-    icon: Activity,
-    badge: "Citywide Triage",
-    color: "text-gov-blue bg-blue-50 border-blue-200",
-    desc: "7-factor explainable priority queue, 67-ward GeoJSON map, duplicate detection, and official SOS control.",
-  },
-  {
-    title: "Department Head Portal",
-    to: "/department",
-    icon: Building2,
-    badge: "Workforce Ops",
-    color: "text-gov-blue-deep bg-indigo-50 border-indigo-200",
-    desc: "Department queue oversight, emergency acknowledgements, and ranked crew allocation.",
-  },
-  {
-    title: "Field Worker Portal",
-    to: "/worker",
-    icon: HardHat,
-    badge: "Mobile Field",
-    color: "text-civic-emerald-deep bg-emerald-50 border-emerald-200",
-    desc: "Large-touch mobile task execution, progress updates, and completion photo proof.",
-  },
+const WORKSPACES = [
+  { number: "01", name: "Citizen", detail: "Share what is happening. Follow each update.", link: "/citizen", label: "Open the public desk" },
+  { number: "02", name: "Central operations", detail: "Review incoming reports and coordinate a human response.", link: "/operator", label: "Open command" },
+  { number: "03", name: "Departments", detail: "Review assignments and coordinate municipal teams.", link: "/department", label: "Open department desk" },
+  { number: "04", name: "Field teams", detail: "Track assigned work and share progress from the field.", link: "/worker", label: "Open field desk" },
 ];
 
 export function LandingPage() {
+  const { data: health } = useQuery({ queryKey: ["health"], queryFn: civicApi.getHealth, staleTime: 30_000 });
+  const { data: gemini } = useQuery({ queryKey: ["gemini-health"], queryFn: geminiApi.checkHealth, staleTime: 60_000, retry: false });
+
   return (
-    <div className="min-h-screen bg-background text-primary-text">
-      {/* Demo Notice */}
-      <div className="border-b border-border bg-blue-50/90 px-4 py-2 text-center text-xs text-secondary-text">
-        <span className="inline-flex items-center gap-1 rounded bg-amber-600 px-2 py-0.5 font-semibold text-white mr-2">
-          <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-          DEMO MODE
-        </span>
-        Civic Pulse Bhubaneswar Pilot • Powered by Supabase PostgreSQL, Storage, Realtime &amp; Gemini AI
-      </div>
+    <div className="cp-landing">
+      <div className="cp-edition"><span className="cp-edition-dot" /> BHUBANESWAR, ODISHA <span className="cp-edition-divider">/</span> A CIVIC RESPONSE DESK <span className="cp-edition-right"><Shield size={13} /> An advisory civic pilot</span></div>
 
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-gov-blue to-civic-emerald text-white font-bold shadow-sm">
-              CP
-            </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-primary-text">Civic Pulse</span>
-              <span className="ml-2 hidden text-xs text-muted-text sm:inline">
-                Cleaner Cities, Brighter Tomorrow.
-              </span>
-            </div>
-          </Link>
-
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-sm font-medium text-secondary-text">
-            <a href="#top" className="hover:text-gov-blue transition-colors">Home</a>
-            <a href="#features" className="hover:text-gov-blue transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-gov-blue transition-colors">How it Works</a>
-            <a href="#impact" className="hover:text-gov-blue transition-colors">Impact</a>
-            <a href="#about" className="hover:text-gov-blue transition-colors">About</a>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link to="/operator">
-              <Button size="sm" variant="outline">Login</Button>
-            </Link>
-            <Link to="/citizen">
-              <Button size="sm" variant="emerald">
-                Get Started
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
-        </div>
+      <header className="cp-header">
+        <Link to="/" className="cp-brand" aria-label="Civic Pulse home">
+          <span className="cp-brand-mark"><Activity size={20} strokeWidth={2.1} /></span>
+          <span className="cp-brand-words">civic<span>pulse</span><small>BHUBANESWAR • ODISHA</small></span>
+        </Link>
+        <nav aria-label="Main navigation" className="cp-main-nav"><a href="#how-it-works">How it works</a><a href="#what-we-cover">What we cover</a><a href="#the-desks">Explore the platform</a></nav>
+        <Link className="cp-header-action" to="/citizen/report">Make a civic report <ArrowRight size={15} /></Link>
       </header>
 
-      {/* Hero Section */}
-      <section id="top" className="mx-auto max-w-7xl px-4 py-12 lg:py-16">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-soft-green px-3 py-1 text-xs font-semibold text-civic-emerald-deep">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              AI-Powered Civic Intelligence • Bhubaneswar Pilot
+      <main>
+        <section className="cp-hero">
+          <div className="cp-hero-copy">
+            <div className="cp-kicker"><span /> WHEN SOMETHING HAPPENS, START HERE</div>
+            <h1>Turn what’s<br />happening into<br /><em>what happens next.</em></h1>
+            <p className="cp-hero-description">A blocked road. Rising floodwater. Someone who needs help. Tell Civic Pulse in your own words. We’ll help shape the details so the right people can review them.</p>
+            <div className="cp-hero-actions">
+              <Link to="/citizen/emergency" className="cp-button cp-button-primary"><CircleAlert size={17} /> Report an emergency <ArrowRight size={16} /></Link>
+              <Link to="/citizen/report" className="cp-button cp-button-secondary">Report a civic issue <ArrowDownRight size={17} /></Link>
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-primary-text sm:text-5xl lg:text-6xl leading-[1.1]">
-              See a Problem.
-              <br />
-              <span className="text-civic-emerald">Make a Difference.</span>
-            </h1>
-            <p className="text-base sm:text-lg text-secondary-text leading-relaxed max-w-xl">
-              Civic Pulse connects citizens, authorities and field workers through AI to identify,
-              prioritize and resolve civic issues — faster, smarter, together.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/citizen/report">
-                <Button size="lg" variant="emerald">
-                  Report an Issue
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/operator">
-                <Button size="lg" variant="primary">
-                  Explore Platform
-                </Button>
-              </Link>
-            </div>
-            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-muted-text">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-civic-emerald" />
-                67 Bhubaneswar Wards
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-civic-emerald" />
-                Gemini Conversational Triage
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-civic-emerald" />
-                Operator-Controlled SOS
-              </span>
-            </div>
+            <div className="cp-trust-line"><span className="cp-trust-icon"><Shield size={14} /></span><span><strong>A human reviews every emergency report.</strong><small>AI can organize information. It cannot verify, dispatch or call emergency services.</small></span></div>
           </div>
 
-          <div className="lg:col-span-6 h-[340px] sm:h-[420px]">
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center rounded-2xl border border-border bg-soft-green text-xs text-secondary-text">
-                  Loading Bhubaneswar Smart City View...
-                </div>
-              }
-            >
-              <LazyCity3D />
-            </Suspense>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Overview */}
-      <section id="features" className="border-y border-border bg-soft-green/70 py-14">
-        <div className="mx-auto max-w-7xl px-4 space-y-8">
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl font-bold text-primary-text">Built for Real Municipal Operations</h2>
-            <p className="text-sm text-secondary-text">
-              Every issue, evidence photo, assignment, and SOS broadcast is backed by Supabase PostgreSQL, Storage, and Realtime.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-sm space-y-2.5">
-              <MapPin className="h-6 w-6 text-civic-emerald" />
-              <h3 className="text-base font-bold">Guided Citizen Reporting</h3>
-              <p className="text-sm text-secondary-text">
-                Describe an issue naturally with Gemini AI extraction, pin GPS coordinates, attach photo evidence, or report anonymously.
-              </p>
+          <div className="cp-casefile" aria-label="Illustrative example of an organized flood report">
+            <div className="cp-casefile-top"><div><span className="cp-casefile-label"><span /> A REPORT, MADE CLEARER</span><span className="cp-sample-pill">ILLUSTRATIVE EXAMPLE</span></div><span className="cp-casefile-ref">FIELD NOTE  /  001</span></div>
+            <div className="cp-original-note"><span className="cp-note-label">THE ORIGINAL MESSAGE</span><p>“Water’s coming up by the school. The road is blocked and children are still inside.”</p><span className="cp-note-source"><MessageSquareText size={13} /> Shared in plain language</span></div>
+            <div className="cp-translation-line"><span /><span className="cp-ai-seal"><Sparkles size={13} /> INFORMATION, ORGANIZED</span><span /></div>
+            <div className="cp-situation">
+              <div className="cp-situation-heading"><div><span className="cp-note-label">POTENTIAL SAFETY CONCERN</span><h2>School access · rising water</h2></div><span className="cp-severity"><span /> URGENT · REVIEW NEEDED</span></div>
+              <div className="cp-situation-detail"><MapPin size={15} /><span><strong>Location</strong><small>School and blocked road · exact location not yet confirmed</small></span><ChevronRight size={15} /></div>
+              <div className="cp-situation-detail"><Waves size={15} /><span><strong>Risk to check</strong><small>Rising water and children potentially needing assistance</small></span><ChevronRight size={15} /></div>
+              <div className="cp-situation-detail"><Clock3 size={15} /><span><strong>Next step</strong><small>Confirm location and alert the responsible human operator</small></span><ChevronRight size={15} /></div>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-sm space-y-2.5">
-              <Layers className="h-6 w-6 text-gov-blue" />
-              <h3 className="text-base font-bold">7-Factor Priority &amp; Hotspots</h3>
-              <p className="text-sm text-secondary-text">
-                Explainable deterministic priority scoring, duplicate candidate detection, and 67-ward spatial clustering.
-              </p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-sm space-y-2.5">
-              <Radio className="h-6 w-6 text-danger" />
-              <h3 className="text-base font-bold">Human-Verified SOS Command</h3>
-              <p className="text-sm text-secondary-text">
-                Only Central Operators can activate or end official SOS broadcasts, coordinating multi-department acknowledgements and dispatches.
-              </p>
-            </div>
+            <div className="cp-casefile-foot"><span><Sparkles size={14} /> Gemini-assisted structuring</span><span><Shield size={13} /> Review before acting</span></div>
+            <div className="cp-casefile-index">01 <span>—</span> 04</div>
           </div>
-        </div>
-      </section>
+          <div className="cp-hero-caption"><span /> A clearer starting point for your community.</div>
+        </section>
 
-      {/* How it Works */}
-      <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-14 space-y-8">
-        <h2 className="text-2xl font-bold text-primary-text">How Civic Reporting Works</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { step: "01", title: "Citizen Reports", desc: "Describe naturally or pin on the map, attach evidence, and receive a tracking reference." },
-            { step: "02", title: "AI & Operator Triage", desc: "7-factor priority & Gemini summary assist Operators to verify and dispatch departments." },
-            { step: "03", title: "Department Allocates", desc: "Department Heads assign qualified, available field crews ranked by distance and skills." },
-            { step: "04", title: "Field Resolution", desc: "Workers acknowledge, update live progress, and upload completion photo proof." },
-          ].map((item) => (
-            <div key={item.step} className="rounded-xl border border-border bg-surface p-5 space-y-2">
-              <span className="font-mono text-xs font-bold text-gov-blue">STEP {item.step}</span>
-              <h3 className="text-base font-bold">{item.title}</h3>
-              <p className="text-xs text-secondary-text leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="cp-route-strip" aria-label="Choose a report type"><span className="cp-route-heading">WHAT NEEDS ATTENTION?</span>{PATHWAYS.map(({ label, icon: Icon, to }) => <Link key={label} to={to}><Icon size={16} /> {label}<ArrowRight className="cp-route-arrow" size={14} /></Link>)}</section>
 
-      {/* Role-Based Portals */}
-      <section id="impact" className="border-t border-border bg-muted/60 py-14">
-        <div className="mx-auto max-w-7xl px-4 space-y-8">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-2xl font-bold text-primary-text">Explore Role Workspaces</h2>
-              <p className="text-sm text-secondary-text">
-                Each browser session gets an isolated demo context so visitors can test all four roles safely.
-              </p>
-            </div>
+        <section id="how-it-works" className="cp-how">
+          <div className="cp-section-aside"><span className="cp-section-number">01 / THE APPROACH</span><p>From a voice note<br />to a clearer next step.</p><span className="cp-section-caption">Built for real reports, as they arrive.</span></div>
+          <div className="cp-steps">
+            <article className="cp-step"><span className="cp-step-mark"><MessageSquareText size={19} /></span><span className="cp-step-index">FIRST, SAY IT YOUR WAY</span><h3>Share the situation</h3><p>Start with what you know: your message, the place, and a photo if one helps.</p><div className="cp-input-types"><span><MessageSquareText size={13} /> TEXT</span><span><FileImage size={13} /> PHOTO</span><span><AudioLines size={13} /> VOICE, PLANNED</span></div></article>
+            <article className="cp-step"><span className="cp-step-mark cp-step-mark-ai"><Sparkles size={19} /></span><span className="cp-step-index">THEN, ORGANIZE THE DETAILS</span><h3>Make it easier to act on</h3><p>Gemini can turn a written description into a structured civic report for someone to check.</p><div className="cp-input-types"><span><Sparkles size={13} /> GEMINI ASSISTED</span><span><Shield size={13} /> HUMAN REVIEW</span></div></article>
+            <article className="cp-step"><span className="cp-step-mark cp-step-mark-next"><ArrowRight size={19} /></span><span className="cp-step-index">FINALLY, GET IT TO THE RIGHT DESK</span><h3>Keep the next step visible</h3><p>Reports enter an operator review queue, with updates available through the role-based workspaces.</p><Link className="cp-text-link" to="/operator">See the operations desk <ArrowRight size={15} /></Link></article>
           </div>
+        </section>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {ROLES.map((r) => {
-              const Icon = r.icon;
-              return (
-                <Link
-                  key={r.to}
-                  to={r.to}
-                  className="group rounded-xl border border-border bg-surface p-5 shadow-sm transition-all hover:border-gov-blue hover:shadow-md flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className={`inline-flex rounded-lg border p-2 ${r.color}`}>
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      <span className="text-[11px] font-semibold text-muted-text">{r.badge}</span>
-                    </div>
-                    <h3 className="text-base font-bold group-hover:text-gov-blue transition-colors">
-                      {r.title}
-                    </h3>
-                    <p className="text-xs text-secondary-text leading-relaxed">{r.desc}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-gov-blue">
-                    Open Portal <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+        <section id="what-we-cover" className="cp-categories"><div className="cp-category-intro"><div><span className="cp-section-number">02 / BUILT FOR THE MOMENT</span><h2>One city.<br /><em>Many things to solve.</em></h2></div><p>Different situations need different eyes. Start with a category; the civic report flow will guide you from there.</p></div><div className="cp-category-grid">{PATHWAYS.map(({ label, icon: Icon, to }, index) => <Link key={label} to={to} className="cp-category-card"><span className="cp-category-icon"><Icon size={19} /></span><span className="cp-category-number">0{index + 1}</span><strong>{label}</strong><span className="cp-category-cta">Choose this report <ArrowRight size={14} /></span></Link>)}</div><div className="cp-boundary-note"><BadgeCheck size={16} /><span>For an immediate threat to life, contact the appropriate official emergency service directly. This demonstration does not call or dispatch real responders.</span></div></section>
 
-      {/* Final CTA & Footer */}
-      <section id="about" className="mx-auto max-w-7xl px-4 py-12">
-        <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-blue-50 via-white to-soft-green p-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-primary-text">Ready to test Civic Pulse?</h2>
-            <p className="text-sm text-secondary-text">
-              Cleaner Cities, Brighter Tomorrow. Report an issue or inspect the live Bhubaneswar command center.
-            </p>
-          </div>
-          <div className="flex gap-3">
-            <Link to="/citizen/report">
-              <Button variant="emerald">Report an Issue</Button>
-            </Link>
-            <Link to="/operator">
-              <Button variant="primary">Operator Console</Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+        <section id="the-desks" className="cp-desks"><div className="cp-desks-heading"><div><span className="cp-section-number">03 / THE PEOPLE BEHIND THE RESPONSE</span><h2>Four desks.<br /><em>One shared picture.</em></h2></div><p>Walk through the same incident from the perspective of the people who report it, review it, assign it and follow up.</p></div><div className="cp-desk-grid">{WORKSPACES.map((workspace) => <Link to={workspace.link} className="cp-desk-card" key={workspace.number}><span className="cp-desk-num">{workspace.number} <span>—</span> CIVIC PULSE</span><span className="cp-desk-name">{workspace.name}</span><span className="cp-desk-detail">{workspace.detail}</span><span className="cp-desk-open">{workspace.label} <ArrowRight size={14} /></span></Link>)}</div></section>
 
-      <footer className="border-t border-border bg-surface py-6">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 text-xs text-muted-text sm:flex-row sm:items-center sm:justify-between">
-          <span className="inline-flex items-center gap-1.5 font-medium text-secondary-text">
-            <ShieldCheck className="h-4 w-4 text-civic-emerald" />
-            Civic Pulse / CivicLens — Bhubaneswar Pilot
-          </span>
-          <span>
-            DEMO MODE: Simulated auth, mock DigiLocker, and synthetic station coordinates (no real emergency dispatch).
-          </span>
-        </div>
-      </footer>
+        <section className="cp-footer-cta"><div><span className="cp-kicker cp-kicker-light"><span /> YOUR CITY, MORE CLEARLY CONNECTED</span><h2>Start with what<br />you know.</h2><p>A few real details can give someone the context they need to respond.</p></div><div className="cp-footer-actions"><Link to="/citizen/emergency" className="cp-button cp-button-light"><CircleAlert size={16} /> Report an emergency <ArrowRight size={16} /></Link><Link to="/citizen/report" className="cp-footer-secondary">Or report a civic issue <ArrowRight size={15} /></Link><span className="cp-footer-ai"><span className="cp-config-dot" /> Gemini {gemini?.configured ? "advisory available" : "advisory status unknown"}<span> · </span> {health?.status === "ok" ? "civic database connected" : "database connection not confirmed"}</span></div></section>
+      </main>
+
+      <footer className="cp-footer"><Link to="/" className="cp-footer-brand"><span className="cp-brand-mark"><Activity size={17} /></span> civic<span>pulse</span></Link><span>BHUBANESWAR, ODISHA <span className="cp-footer-dot">·</span> AN OPERATIONAL DEMONSTRATION</span><Link to="/operator" className="cp-footer-operator">OPERATOR WORKSPACE <ArrowRight size={13} /></Link></footer>
+      <div className="cp-prototype-disclaimer"><ShieldAlert size={13} /> Demonstration environment. Authentication, responder locations and dispatch are simulated. Gemini suggestions are advisory and require human verification.</div>
     </div>
   );
 }

@@ -1,22 +1,31 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { LocateFixed, Send, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, LocateFixed, Send, Sparkles, Upload } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
+import { useToast } from "@/app/providers/ToastProvider";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import { Input, Select, Textarea } from "@/components/ui/FormControls";
+import { Card, CardContent } from "@/components/ui/Card";
+import { Input, Textarea } from "@/components/ui/FormControls";
 import { CivicMap } from "@/components/shared/CivicMap";
 import { ErrorState, LoadingState } from "@/components/shared/StatePanels";
 import { geminiApi, type GeminiReportExtraction } from "@/lib/ai/geminiClient";
 import { civicApi } from "@/lib/api/client";
-import { fileToBase64 } from "@/lib/utils";
+import { cn, fileToBase64 } from "@/lib/utils";
+
+const STEPS = [
+  { num: 1, label: "Describe" },
+  { num: 2, label: "Category" },
+  { num: 3, label: "Location" },
+  { num: 4, label: "Evidence" },
+  { num: 5, label: "Review" },
+];
 
 const BHUBANESWAR_SPOTS = [
-  { label: "Sahid Nagar Square (Ward 12)", lat: 20.2905, lng: 85.8452, ward: "W12" },
-  { label: "Master Canteen / Station Square", lat: 20.2683, lng: 85.8436, ward: "W40" },
+  { label: "Sahid Nagar Square", lat: 20.2905, lng: 85.8452, ward: "W12" },
+  { label: "Master Canteen", lat: 20.2683, lng: 85.8436, ward: "W40" },
   { label: "KIIT Square, Patia", lat: 20.3533, lng: 85.8195, ward: "W3" },
   { label: "Khandagiri Crossing", lat: 20.2569, lng: 85.7792, ward: "W49" },
 ];
@@ -37,6 +46,8 @@ type ReportFormValues = z.infer<typeof reportSchema>;
 export function CitizenReportPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [step, setStep] = useState(1);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -69,6 +80,7 @@ export function CitizenReportPage() {
     handleSubmit,
     setValue,
     watch,
+    trigger,
     formState: { errors },
   } = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -81,8 +93,7 @@ export function CitizenReportPage() {
     },
   });
 
-  const lat = watch("latitude");
-  const lng = watch("longitude");
+  const values = watch();
 
   const aiMutation = useMutation({
     mutationFn: () =>
@@ -109,19 +120,40 @@ export function CitizenReportPage() {
       (c) => c.code.toLowerCase() === aiResult.suggested_category_code.toLowerCase()
     );
     if (matchedCat) setValue("category_id", matchedCat.id);
+    toast({ type: "info", title: "AI Draft Applied", description: "Review the pre-filled fields before submitting." });
   };
 
   const createMutation = useMutation({
     mutationFn: civicApi.createIssue,
-    onSuccess: () => {
+    onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ["issues"] });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      toast({
+        type: "success",
+        title: `Report ${created.reference_code} Submitted`,
+        description: "Routed to Central Operator triage queue.",
+      });
       navigate("/citizen/reports");
     },
     onError: (err: Error) => setSubmitError(err.message),
   });
 
-  const onSubmit = async (values: ReportFormValues) => {
+  const handleNext = async () => {
+    if (step === 1) {
+      const ok = await trigger(["title", "description"]);
+      if (ok) setStep(2);
+    } else if (step === 2) {
+      const ok = await trigger(["category_id"]);
+      if (ok) setStep(3);
+    } else if (step === 3) {
+      const ok = await trigger(["location_label", "latitude", "longitude"]);
+      if (ok) setStep(4);
+    } else if (step === 4) {
+      setStep(5);
+    }
+  };
+
+  const onSubmit = async (formValues: ReportFormValues) => {
     setSubmitError(null);
     let evidencePayload;
     if (selectedFile) {
@@ -136,14 +168,14 @@ export function CitizenReportPage() {
     }
 
     createMutation.mutate({
-      title: values.title,
-      description: values.description,
-      category_id: values.category_id,
-      latitude: values.latitude,
-      longitude: values.longitude,
-      location_label: values.location_label,
-      ward_name: values.ward_name || "",
-      is_anonymous: values.is_anonymous,
+      title: formValues.title,
+      description: formValues.description,
+      category_id: formValues.category_id,
+      latitude: formValues.latitude,
+      longitude: formValues.longitude,
+      location_label: formValues.location_label,
+      ward_name: formValues.ward_name || "",
+      is_anonymous: formValues.is_anonymous,
       evidence: evidencePayload,
     });
   };
@@ -151,198 +183,296 @@ export function CitizenReportPage() {
   if (catsLoading) return <LoadingState label="Loading civic categories..." />;
   if (catsError) return <ErrorState message={(catsErrObj as Error).message} />;
 
+  const selectedCategory = (categories || []).find((c) => c.id === values.category_id);
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-primary-text">Report a Civic Issue</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-primary-text">Guided Civic Reporting</h2>
         <p className="text-sm text-secondary-text">
-          Describe the issue naturally with Gemini AI assistance, or complete the guided form below.
+          Complete the 5 simple steps below to submit your report to municipal authorities.
         </p>
       </div>
 
-      {/* Gemini Conversational Reporting Composer */}
-      <Card className="border-blue-200 bg-gradient-to-br from-blue-50/70 via-white to-soft-green/70">
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-primary-text flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-gov-blue" />
-              AI-Assisted Conversational Composer (Gemini)
-            </h3>
-            <span className="rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-gov-blue">
-              Advisory • Review Before Submit
-            </span>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <Textarea
-            placeholder="e.g. There is a lot of garbage accumulating near our local market for the last three days. It is creating a bad smell."
-            value={aiPrompt}
-            onChange={(e) => setAiPrompt(e.target.value)}
-            className="min-h-[76px] bg-white"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-text">
-              Gemini extracts problem, category, department, duration &amp; impact for your review.
-            </p>
-            <Button
+      {/* 5-Step Progress Indicator */}
+      <nav aria-label="Report progress" className="grid grid-cols-5 gap-2">
+        {STEPS.map((s) => {
+          const active = s.num === step;
+          const done = s.num < step;
+          return (
+            <button
+              key={s.num}
               type="button"
-              size="sm"
-              variant="primary"
-              disabled={aiMutation.isPending || aiPrompt.trim().length < 6}
-              onClick={() => aiMutation.mutate()}
+              onClick={() => (s.num < step ? setStep(s.num) : undefined)}
+              className={cn(
+                "flex flex-col items-center rounded-xl border p-2.5 text-center transition-all",
+                active
+                  ? "border-gov-blue bg-blue-50 text-gov-blue shadow-sm"
+                  : done
+                    ? "border-emerald-200 bg-soft-green text-civic-emerald-deep cursor-pointer"
+                    : "border-border bg-surface text-muted-text cursor-default"
+              )}
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              {aiMutation.isPending ? "Analyzing..." : "Structure with Gemini AI"}
-            </Button>
-          </div>
+              <span className="text-[11px] font-bold">
+                {done ? "✓" : `0${s.num}`}
+              </span>
+              <span className="text-xs font-semibold truncate max-w-full">{s.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-          {aiError ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              {aiError} You can still submit your report normally using the form below.
-            </div>
-          ) : null}
-
-          {aiResult ? (
-            <div className="rounded-xl border border-emerald-200 bg-white p-4 space-y-2 text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-civic-emerald-deep">Extracted Report Draft</span>
-                <Button type="button" size="sm" variant="emerald" onClick={applyAiSuggestion}>
-                  Apply to Report Form
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 text-secondary-text">
-                <p><strong>Problem:</strong> {aiResult.problem}</p>
-                <p><strong>Suggested Category:</strong> {aiResult.suggested_category_code}</p>
-                <p><strong>Suggested Dept:</strong> {aiResult.suggested_department_code}</p>
-                <p><strong>Duration:</strong> {aiResult.duration}</p>
-                <p><strong>Urgency:</strong> {aiResult.suggested_urgency.toUpperCase()}</p>
-                <p><strong>Impact:</strong> {aiResult.potential_impact}</p>
-              </div>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {/* Main Guided Form */}
       <Card>
-        <CardHeader>
-          <p className="text-xs text-muted-text">
-            Mock DigiLocker KYC status: Demo Mode (no real citizen identity collected).
-          </p>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <CardContent className="p-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {submitError ? (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-danger">
                 {submitError}
               </div>
             ) : null}
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold">1. Issue Category *</label>
-              <Select {...register("category_id")}>
-                <option value="">Select category from database...</option>
-                {(categories || []).map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name} (Default: {cat.default_priority.toUpperCase()})
-                  </option>
-                ))}
-              </Select>
-              {errors.category_id ? (
-                <p className="mt-1 text-xs text-danger">{errors.category_id.message}</p>
-              ) : null}
-            </div>
+            {/* STEP 1: Describe Issue (+ Optional Gemini AI Assistant) */}
+            {step === 1 ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-gov-blue flex items-center gap-1.5">
+                      <Sparkles className="h-4 w-4" />
+                      Optional: Describe Naturally with Gemini AI
+                    </span>
+                    <span className="text-[10px] font-medium text-secondary-text">Advisory Only</span>
+                  </div>
+                  <Textarea
+                    placeholder="e.g. There is a lot of garbage accumulating near our local market for the last three days..."
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    className="min-h-[72px] bg-white"
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="primary"
+                      disabled={aiMutation.isPending || aiPrompt.trim().length < 6}
+                      onClick={() => aiMutation.mutate()}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {aiMutation.isPending ? "Analyzing..." : "Structure with Gemini AI"}
+                    </Button>
+                  </div>
+                  {aiError ? (
+                    <p className="text-xs text-amber-800">{aiError} — continue filling the fields below.</p>
+                  ) : null}
+                  {aiResult ? (
+                    <div className="rounded-lg border border-emerald-200 bg-white p-3 text-xs space-y-2">
+                      <div className="flex items-center justify-between">
+                        <strong className="text-civic-emerald-deep">AI Draft Ready</strong>
+                        <Button type="button" size="sm" variant="emerald" onClick={applyAiSuggestion}>
+                          Apply to Form
+                        </Button>
+                      </div>
+                      <p className="text-secondary-text">
+                        <strong>Problem:</strong> {aiResult.problem} • <strong>Category:</strong> {aiResult.suggested_category_code} • <strong>Urgency:</strong> {aiResult.suggested_urgency.toUpperCase()}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold">2. Issue Title *</label>
-              <Input placeholder="e.g. Deep pothole near Sahid Nagar Bus Stop" {...register("title")} />
-              {errors.title ? <p className="mt-1 text-xs text-danger">{errors.title.message}</p> : null}
-            </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Issue Title *</label>
+                  <Input placeholder="e.g. Deep pothole near Sahid Nagar Bus Stop" {...register("title")} />
+                  {errors.title ? <p className="mt-1 text-xs text-danger">{errors.title.message}</p> : null}
+                </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold">3. Description *</label>
-              <Textarea placeholder="Describe the severity, landmark, and impact on citizens..." {...register("description")} />
-              {errors.description ? (
-                <p className="mt-1 text-xs text-danger">{errors.description.message}</p>
-              ) : null}
-            </div>
-
-            <div className="space-y-2 rounded-xl border border-border bg-muted/50 p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold">4. Location (Click Map or Use GPS)</span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    navigator.geolocation?.getCurrentPosition((pos) => {
-                      setValue("latitude", Number(pos.coords.latitude.toFixed(6)));
-                      setValue("longitude", Number(pos.coords.longitude.toFixed(6)));
-                    })
-                  }
-                >
-                  <LocateFixed className="h-3.5 w-3.5 text-gov-blue" />
-                  Use Device GPS
-                </Button>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold">Detailed Description *</label>
+                  <Textarea placeholder="Describe the issue, landmark, and impact on citizens..." {...register("description")} />
+                  {errors.description ? <p className="mt-1 text-xs text-danger">{errors.description.message}</p> : null}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {BHUBANESWAR_SPOTS.map((spot) => (
-                  <button
-                    key={spot.label}
+            ) : null}
+
+            {/* STEP 2: Category */}
+            {step === 2 ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-2 block text-xs font-semibold">Select Issue Category *</label>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {(categories || []).map((cat) => {
+                      const chosen = values.category_id === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setValue("category_id", cat.id, { shouldValidate: true })}
+                          className={cn(
+                            "rounded-xl border p-3.5 text-left transition-all",
+                            chosen
+                              ? "border-gov-blue bg-blue-50/70 shadow-sm"
+                              : "border-border bg-surface hover:border-slate-300"
+                          )}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-primary-text">{cat.name}</span>
+                            <span className="text-[10px] font-semibold uppercase text-muted-text">
+                              {cat.default_priority}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-secondary-text">{cat.description}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {errors.category_id ? (
+                    <p className="mt-2 text-xs text-danger">{errors.category_id.message}</p>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            {/* STEP 3: Location */}
+            {step === 3 ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold">Pin Location on Bhubaneswar Map</span>
+                  <Button
                     type="button"
-                    onClick={() => {
-                      setValue("location_label", spot.label);
-                      setValue("latitude", spot.lat);
-                      setValue("longitude", spot.lng);
-                      setValue("ward_name", spot.ward);
-                    }}
-                    className="rounded-md border border-border bg-white px-2.5 py-1 text-xs hover:border-gov-blue"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      navigator.geolocation?.getCurrentPosition((pos) => {
+                        setValue("latitude", Number(pos.coords.latitude.toFixed(6)));
+                        setValue("longitude", Number(pos.coords.longitude.toFixed(6)));
+                      })
+                    }
                   >
-                    {spot.label}
-                  </button>
-                ))}
-              </div>
-              <CivicMap
-                heightClass="h-[240px]"
-                issues={existingIssues || []}
-                selectedLocation={{ lat: Number(lat) || 20.2905, lng: Number(lng) || 85.8452 }}
-                onSelectLocation={(pickedLat, pickedLng) => {
-                  setValue("latitude", pickedLat);
-                  setValue("longitude", pickedLng);
-                }}
-              />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Input placeholder="Location landmark" {...register("location_label")} />
-                <Input placeholder="Ward" {...register("ward_name")} />
-                <Input type="number" step="any" {...register("latitude")} />
-                <Input type="number" step="any" {...register("longitude")} />
-              </div>
-            </div>
+                    <LocateFixed className="h-3.5 w-3.5 text-gov-blue" />
+                    Use Device GPS
+                  </Button>
+                </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold">5. Photo Evidence (Optional, Max 5 MB)</label>
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-3 text-xs text-secondary-text hover:bg-muted">
-                <Upload className="h-4 w-4 text-civic-emerald" />
-                <span>{selectedFile ? selectedFile.name : "Choose PNG, JPEG, WEBP, or GIF image..."}</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif"
-                  className="hidden"
-                  onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                <div className="flex flex-wrap gap-1.5">
+                  {BHUBANESWAR_SPOTS.map((spot) => (
+                    <button
+                      key={spot.label}
+                      type="button"
+                      onClick={() => {
+                        setValue("location_label", spot.label);
+                        setValue("latitude", spot.lat);
+                        setValue("longitude", spot.lng);
+                        setValue("ward_name", spot.ward);
+                      }}
+                      className="rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs hover:border-gov-blue"
+                    >
+                      {spot.label}
+                    </button>
+                  ))}
+                </div>
+
+                <CivicMap
+                  heightClass="h-[260px]"
+                  issues={existingIssues || []}
+                  selectedLocation={{ lat: Number(values.latitude) || 20.2905, lng: Number(values.longitude) || 85.8452 }}
+                  onSelectLocation={(pickedLat, pickedLng) => {
+                    setValue("latitude", pickedLat);
+                    setValue("longitude", pickedLng);
+                  }}
                 />
-              </label>
-            </div>
 
-            <label className="flex items-center gap-2 text-xs font-medium">
-              <input type="checkbox" className="h-4 w-4 rounded accent-gov-blue" {...register("is_anonymous")} />
-              Submit anonymously (do not link my demo citizen persona)
-            </label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Landmark / Address *</label>
+                    <Input {...register("location_label")} />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Ward (auto-detected on submit)</label>
+                    <Input {...register("ward_name")} />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Latitude</label>
+                    <Input type="number" step="any" {...register("latitude")} />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium">Longitude</label>
+                    <Input type="number" step="any" {...register("longitude")} />
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="submit" variant="emerald" size="lg" disabled={createMutation.isPending}>
-                <Send className="h-4 w-4" />
-                {createMutation.isPending ? "Submitting..." : "Submit Civic Report"}
+            {/* STEP 4: Evidence & Privacy */}
+            {step === 4 ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold">Attach Photo Evidence (Optional, Max 5 MB)</label>
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/30 p-8 text-center hover:bg-muted/60">
+                    <Upload className="h-6 w-6 text-civic-emerald" />
+                    <span className="text-sm font-medium text-primary-text">
+                      {selectedFile ? selectedFile.name : "Click to upload PNG, JPEG, WEBP, or GIF"}
+                    </span>
+                    <span className="text-xs text-muted-text">
+                      Stored securely in private Supabase Storage buckets.
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
+                </div>
+
+                <label className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/30 p-3.5 text-xs font-medium cursor-pointer">
+                  <input type="checkbox" className="h-4 w-4 rounded accent-gov-blue" {...register("is_anonymous")} />
+                  <span>Submit anonymously (do not link my demo citizen persona)</span>
+                </label>
+              </div>
+            ) : null}
+
+            {/* STEP 5: Review & Submit */}
+            {step === 5 ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-emerald-200 bg-soft-green p-4 space-y-2 text-xs">
+                  <p className="font-bold text-civic-emerald-deep flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Ready to Submit
+                  </p>
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 text-secondary-text">
+                    <p><strong>Title:</strong> {values.title}</p>
+                    <p><strong>Category:</strong> {selectedCategory?.name || "—"}</p>
+                    <p><strong>Location:</strong> {values.location_label}</p>
+                    <p><strong>Coordinates:</strong> {values.latitude}, {values.longitude}</p>
+                    <p><strong>Evidence:</strong> {selectedFile ? selectedFile.name : "None attached"}</p>
+                    <p><strong>Identity:</strong> {values.is_anonymous ? "Anonymous" : "Demo Citizen"}</p>
+                  </div>
+                  <p className="text-secondary-text pt-1"><strong>Description:</strong> {values.description}</p>
+                </div>
+              </div>
+            ) : null}
+
+            {/* Wizard Navigation Footer */}
+            <div className="flex items-center justify-between border-t border-border pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={step === 1}
+                onClick={() => setStep((s) => Math.max(1, s - 1))}
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
               </Button>
+
+              {step < 5 ? (
+                <Button type="button" variant="primary" onClick={handleNext}>
+                  Next Step
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button type="submit" variant="emerald" size="lg" disabled={createMutation.isPending}>
+                  <Send className="h-4 w-4" />
+                  {createMutation.isPending ? "Submitting..." : "Submit Civic Report"}
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>

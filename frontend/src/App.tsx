@@ -2,8 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/app/layouts/AppShell";
 import { AccessibilityProvider } from "@/app/providers/AccessibilityProvider";
+import { ToastProvider } from "@/app/providers/ToastProvider";
+import { CitizenCommunityPage } from "@/features/citizen/CitizenCommunityPage";
 import { CitizenEmergencyPage } from "@/features/citizen/CitizenEmergencyPage";
+import { CitizenMapPage } from "@/features/citizen/CitizenMapPage";
 import { CitizenOverviewPage } from "@/features/citizen/CitizenOverviewPage";
+import { CitizenProfilePage } from "@/features/citizen/CitizenProfilePage";
 import { CitizenReportPage } from "@/features/citizen/CitizenReportPage";
 import { CitizenReportsPage } from "@/features/citizen/CitizenReportsPage";
 import { DepartmentDashboardPage } from "@/features/department/DepartmentDashboardPage";
@@ -25,7 +29,8 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <AccessibilityProvider>
-      <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <QueryClientProvider client={queryClient}>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -43,7 +48,10 @@ export function App() {
             <Route index element={<CitizenOverviewPage />} />
             <Route path="report" element={<CitizenReportPage />} />
             <Route path="reports" element={<CitizenReportsPage />} />
+            <Route path="map" element={<CitizenMapPage />} />
+            <Route path="community" element={<CitizenCommunityPage />} />
             <Route path="emergency" element={<CitizenEmergencyPage />} />
+            <Route path="profile" element={<CitizenProfilePage />} />
           </Route>
 
           <Route
@@ -57,6 +65,7 @@ export function App() {
             }
           >
             <Route index element={<OperatorDashboardPage />} />
+            <Route path="issues" element={<OperatorDashboardPage />} />
             <Route path="map" element={<OperatorMapPage />} />
             <Route path="emergencies" element={<OperatorEmergenciesPage />} />
           </Route>
@@ -91,6 +100,7 @@ export function App() {
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
+      </ToastProvider>
     </AccessibilityProvider>
   );
 }

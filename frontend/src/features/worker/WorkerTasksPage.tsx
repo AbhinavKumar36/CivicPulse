@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertOctagon, CheckCircle2, MapPin, Play, ThumbsUp, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Tabs } from "@/components/ui/Tabs";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -12,6 +13,7 @@ import { fileToBase64 } from "@/lib/utils";
 export function WorkerTasksPage() {
   const queryClient = useQueryClient();
   const [selectedWorkerId, setSelectedWorkerId] = useState<string>("");
+  const [taskTab, setTaskTab] = useState<"active" | "completed">("active");
   const [notesByTask, setNotesByTask] = useState<Record<string, string>>({});
   const [fileByTask, setFileByTask] = useState<Record<string, File | null>>({});
 
@@ -101,6 +103,10 @@ export function WorkerTasksPage() {
     },
   });
 
+  const activeTasks = (tasks || []).filter((t) => t.status !== "completed");
+  const completedTasks = (tasks || []).filter((t) => t.status === "completed");
+  const visibleTasks = taskTab === "active" ? activeTasks : completedTasks;
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -125,6 +131,15 @@ export function WorkerTasksPage() {
           </Select>
         </div>
       </div>
+
+      <Tabs
+        active={taskTab}
+        onChange={(id) => setTaskTab(id as "active" | "completed")}
+        tabs={[
+          { id: "active", label: "Active Tasks", count: activeTasks.length },
+          { id: "completed", label: "Completed Tasks", count: completedTasks.length },
+        ]}
+      />
 
       {emergencyDispatches && emergencyDispatches.length > 0 ? (
         <div className="space-y-3 rounded-xl border border-red-300 bg-red-50/70 p-4">
@@ -204,14 +219,14 @@ export function WorkerTasksPage() {
         <LoadingState label="Loading field tasks..." />
       ) : isError ? (
         <ErrorState message={(error as Error).message} onRetry={() => refetch()} />
-      ) : !tasks?.length ? (
+      ) : !visibleTasks?.length ? (
         <EmptyState
-          title="No field tasks assigned"
+          title={taskTab === "active" ? "No active field tasks" : "No completed tasks yet"}
           description="Tasks allocated by a Department Head will appear here with large mobile-friendly action controls."
         />
       ) : (
         <div className="space-y-4">
-          {tasks.map((task) => {
+          {visibleTasks.map((task) => {
             const file = fileByTask[task.id];
             const isCompleted = task.status === "completed";
             return (

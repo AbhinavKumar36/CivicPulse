@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertOctagon, CheckCircle2, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Tabs } from "@/components/ui/Tabs";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -13,6 +14,7 @@ export function DepartmentDashboardPage() {
   const queryClient = useQueryClient();
   const [selectedDeptId, setSelectedDeptId] = useState<string>("");
   const [workerSelection, setWorkerSelection] = useState<Record<string, string>>({});
+  const [statusTab, setStatusTab] = useState<"all" | "pending" | "completed">("all");
 
   const { data: context } = useQuery({
     queryKey: ["demo-context"],
@@ -97,9 +99,37 @@ export function DepartmentDashboardPage() {
   if (deptsLoading) return <LoadingState label="Loading departments..." />;
 
   const activeIncidents = (emergencyIncidents || []).filter((inc) => inc.status !== "closed");
+  const totalDeptTasks = assignments?.length ?? 0;
+  const completedDeptTasks = (assignments || []).filter((a) => a.status === "completed").length;
+  const unallocatedDeptTasks = (assignments || []).filter((a) => !a.worker_id).length;
+  const filteredAssignments = (assignments || []).filter((a) => {
+    if (statusTab === "pending") return a.status !== "completed";
+    if (statusTab === "completed") return a.status === "completed";
+    return true;
+  });
 
   return (
     <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-secondary-text">Assigned Queue</p>
+            <p className="mt-1 text-2xl font-bold text-primary-text">{totalDeptTasks}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-secondary-text">Awaiting Worker Allocation</p>
+            <p className="mt-1 text-2xl font-bold text-warning">{unallocatedDeptTasks}</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-soft-green/50 border-emerald-200">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium text-civic-emerald-deep">Completed by Crews</p>
+            <p className="mt-1 text-2xl font-bold text-civic-emerald">{completedDeptTasks}</p>
+          </CardContent>
+        </Card>
+      </div>
       {activeIncidents.length > 0 ? (
         <div className="rounded-xl border border-red-300 bg-red-50/70 p-4 space-y-3">
           <h3 className="text-sm font-bold text-red-900 flex items-center gap-2">
@@ -187,18 +217,30 @@ export function DepartmentDashboardPage() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs
+          active={statusTab}
+          onChange={(id) => setStatusTab(id as "all" | "pending" | "completed")}
+          tabs={[
+            { id: "all", label: "All Assignments", count: totalDeptTasks },
+            { id: "pending", label: "Active / Pending", count: totalDeptTasks - completedDeptTasks },
+            { id: "completed", label: "Completed", count: completedDeptTasks },
+          ]}
+        />
+      </div>
+
       {isLoading ? (
         <LoadingState label="Loading assigned department queue..." />
       ) : isError ? (
         <ErrorState message={(error as Error).message} onRetry={() => refetch()} />
-      ) : !assignments?.length ? (
+      ) : !filteredAssignments?.length ? (
         <EmptyState
-          title="No issues assigned to this department"
+          title="No issues in this department view"
           description="When an Operator dispatches an issue to this department, it will appear here for worker allocation."
         />
       ) : (
         <div className="space-y-3">
-          {assignments.map((item) => {
+          {filteredAssignments.map((item) => {
             const chosenWorker = workerSelection[item.id] ?? item.worker_id ?? workers?.[0]?.id ?? "";
             return (
               <Card key={item.id}>

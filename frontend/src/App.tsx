@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/app/layouts/AppShell";
+import { AccessibilityProvider } from "@/app/providers/AccessibilityProvider";
 import { CitizenEmergencyPage } from "@/features/citizen/CitizenEmergencyPage";
 import { CitizenOverviewPage } from "@/features/citizen/CitizenOverviewPage";
 import { CitizenReportPage } from "@/features/citizen/CitizenReportPage";
@@ -23,8 +24,9 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <AccessibilityProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
 
@@ -85,10 +87,11 @@ export function App() {
             <Route index element={<WorkerTasksPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/citizen" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
+    </AccessibilityProvider>
   );
 }
 

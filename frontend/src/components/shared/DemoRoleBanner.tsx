@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, ShieldAlert, UserCheck, X } from "lucide-react";
+import { Bell, CheckCircle2, Eye, ShieldAlert, UserCheck, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAccessibility } from "@/app/providers/AccessibilityProvider";
 import { civicApi } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/utils";
 import type { DemoRole } from "@/types/civic";
@@ -20,10 +21,19 @@ const ROLE_LABEL: Record<DemoRole, string> = {
   worker: "Field Worker",
 };
 
-export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
+export function DemoRoleBanner() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
+  const {
+    largeText,
+    highContrast,
+    reducedMotion,
+    toggleLargeText,
+    toggleHighContrast,
+    toggleReducedMotion,
+  } = useAccessibility();
 
   const { data: context } = useQuery({
     queryKey: ["demo-context"],
@@ -65,31 +75,19 @@ export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
   });
 
   return (
-    <div
-      className={
-        dark
-          ? "relative border-b border-slate-800 bg-slate-950 text-slate-100"
-          : "relative border-b border-border bg-amber-50/90 text-primary-text"
-      }
-    >
+    <div className="relative border-b border-border bg-blue-50/80 text-primary-text">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-md bg-warning px-2 py-0.5 font-semibold text-white">
-            <ShieldAlert className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 font-semibold text-white">
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             DEMO MODE
           </span>
-          <span className={dark ? "text-slate-300" : "text-slate-700"}>
-            Bhubaneswar Pilot • Simulated Auth &amp; Mock DigiLocker (Not Production RBAC)
+          <span className="text-secondary-text">
+            Bhubaneswar Pilot • Simulated Role Switcher &amp; Mock DigiLocker
           </span>
           {context?.active_persona ? (
-            <span
-              className={
-                dark
-                  ? "inline-flex items-center gap-1 rounded-md bg-slate-800 px-2 py-0.5 text-slate-200"
-                  : "inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-slate-800 border border-border"
-              }
-            >
-              <UserCheck className="h-3.5 w-3.5 text-primary-accent" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-0.5 font-medium text-primary-text">
+              <UserCheck className="h-3.5 w-3.5 text-civic-emerald" aria-hidden="true" />
               {context.active_persona.display_name}
             </span>
           ) : null}
@@ -98,15 +96,28 @@ export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setNotifOpen((v) => !v)}
-            className={
-              dark
-                ? "inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium hover:bg-slate-800"
-                : "inline-flex items-center gap-1 rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium hover:bg-slate-50"
-            }
+            onClick={() => {
+              setA11yOpen((v) => !v);
+              setNotifOpen(false);
+            }}
+            aria-label="Accessibility preferences"
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-secondary-text hover:bg-muted"
           >
-            <Bell className="h-3.5 w-3.5 text-primary-accent" />
-            {unreadCount} unread
+            <Eye className="h-3.5 w-3.5 text-gov-blue" aria-hidden="true" />
+            <span className="hidden sm:inline">Accessibility</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setNotifOpen((v) => !v);
+              setA11yOpen(false);
+            }}
+            aria-label={`Notifications (${unreadCount} unread)`}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary-text hover:bg-muted"
+          >
+            <Bell className="h-3.5 w-3.5 text-gov-blue" aria-hidden="true" />
+            <span>{unreadCount} unread</span>
           </button>
 
           <label className="sr-only" htmlFor="demo-role-select">
@@ -117,20 +128,39 @@ export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
             value={activeRole || "citizen"}
             disabled={switchMutation.isPending || !roles?.length}
             onChange={(e) => switchMutation.mutate(e.target.value as DemoRole)}
-            className={
-              dark
-                ? "rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-100"
-                : "rounded-md border border-border bg-white px-2.5 py-1 text-xs text-primary-text"
-            }
+            className="rounded-md border border-border bg-white px-2.5 py-1 text-xs font-medium text-primary-text"
           >
             {(roles || []).map((p) => (
               <option key={p.id} value={p.role}>
-                Switch Role: {ROLE_LABEL[p.role]}
+                Role: {ROLE_LABEL[p.role]}
               </option>
             ))}
           </select>
         </div>
       </div>
+
+      {a11yOpen ? (
+        <div className="absolute right-4 top-11 z-40 w-72 rounded-xl border border-border bg-white p-4 text-primary-text shadow-xl space-y-3">
+          <div className="flex items-center justify-between border-b border-border pb-2">
+            <span className="text-xs font-bold">Accessibility Preferences</span>
+            <button type="button" onClick={() => setA11yOpen(false)} aria-label="Close accessibility menu">
+              <X className="h-4 w-4 text-muted-text" />
+            </button>
+          </div>
+          <label className="flex items-center justify-between text-xs cursor-pointer">
+            <span>Large Text (18px base)</span>
+            <input type="checkbox" checked={largeText} onChange={toggleLargeText} className="h-4 w-4 accent-gov-blue" />
+          </label>
+          <label className="flex items-center justify-between text-xs cursor-pointer">
+            <span>High Contrast Borders</span>
+            <input type="checkbox" checked={highContrast} onChange={toggleHighContrast} className="h-4 w-4 accent-gov-blue" />
+          </label>
+          <label className="flex items-center justify-between text-xs cursor-pointer">
+            <span>Reduced Motion</span>
+            <input type="checkbox" checked={reducedMotion} onChange={toggleReducedMotion} className="h-4 w-4 accent-gov-blue" />
+          </label>
+        </div>
+      ) : null}
 
       {notifOpen ? (
         <div className="absolute right-4 top-11 z-40 w-80 max-w-[92vw] rounded-xl border border-border bg-white p-3 text-primary-text shadow-xl">
@@ -138,28 +168,28 @@ export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
             <span className="text-xs font-bold">
               Notifications ({activeRole ? ROLE_LABEL[activeRole] : "Demo"})
             </span>
-            <button type="button" onClick={() => setNotifOpen(false)} className="text-secondary-text hover:text-primary-text">
-              <X className="h-4 w-4" />
+            <button type="button" onClick={() => setNotifOpen(false)} aria-label="Close notifications">
+              <X className="h-4 w-4 text-muted-text" />
             </button>
           </div>
           {!notifications?.length ? (
-            <p className="py-4 text-center text-xs text-secondary-text">No notifications in database.</p>
+            <p className="py-4 text-center text-xs text-muted-text">No notifications in database.</p>
           ) : (
             <div className="max-h-72 space-y-2 overflow-y-auto">
               {notifications.slice(0, 12).map((n) => (
                 <div
                   key={n.id}
                   className={`rounded-lg border p-2.5 text-xs space-y-1 ${
-                    n.is_read ? "border-border bg-slate-50" : "border-indigo-200 bg-indigo-50/50"
+                    n.is_read ? "border-border bg-muted/50" : "border-blue-200 bg-blue-50/60"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-semibold">{n.title}</span>
+                    <span className="font-semibold text-primary-text">{n.title}</span>
                     {!n.is_read ? (
                       <button
                         type="button"
                         onClick={() => markReadMutation.mutate(n.id)}
-                        className="inline-flex items-center gap-0.5 text-primary-accent hover:underline shrink-0"
+                        className="inline-flex items-center gap-0.5 text-gov-blue hover:underline shrink-0"
                       >
                         <CheckCircle2 className="h-3 w-3" />
                         Read
@@ -167,7 +197,7 @@ export function DemoRoleBanner({ dark = false }: { dark?: boolean }) {
                     ) : null}
                   </div>
                   <p className="text-secondary-text">{n.message}</p>
-                  <p className="text-[10px] text-slate-400">{formatDateTime(n.created_at)}</p>
+                  <p className="text-[10px] text-muted-text">{formatDateTime(n.created_at)}</p>
                 </div>
               ))}
             </div>

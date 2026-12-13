@@ -1,0 +1,32 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=demo-production
+      - DATABASE_URL=sqlite:////data/civic_pulse.db
+      - UPLOAD_DIR=/uploads
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:80,http://localhost
+    volumes:
+      - civic_data:/data
+      - civic_uploads:/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  civic_data:
+  civic_uploads:

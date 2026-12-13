@@ -186,16 +186,17 @@ export function CitizenReportPage() {
   const selectedCategory = (categories || []).find((c) => c.id === values.category_id);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight text-primary-text">Guided Civic Reporting</h2>
+    <div className="cp-report-builder mx-auto max-w-3xl space-y-6">
+      <div className="cp-page-heading">
+        <span className="cp-page-eyebrow">CITIZEN SERVICES <span>·</span> BHUBANESWAR</span>
+        <h2 className="cp-page-title text-2xl font-bold tracking-tight text-primary-text">Guided Civic Reporting</h2>
         <p className="text-sm text-secondary-text">
           Complete the 5 simple steps below to submit your report to municipal authorities.
         </p>
       </div>
 
       {/* 5-Step Progress Indicator */}
-      <nav aria-label="Report progress" className="grid grid-cols-5 gap-2">
+      <nav aria-label="Report progress" className="cp-report-steps grid grid-cols-5 gap-2">
         {STEPS.map((s) => {
           const active = s.num === step;
           const done = s.num < step;
@@ -205,11 +206,11 @@ export function CitizenReportPage() {
               type="button"
               onClick={() => (s.num < step ? setStep(s.num) : undefined)}
               className={cn(
-                "flex flex-col items-center rounded-xl border p-2.5 text-center transition-all",
+                "cp-report-step flex flex-col items-center rounded-xl border p-2.5 text-center transition-all",
                 active
-                  ? "border-gov-blue bg-blue-50 text-gov-blue shadow-sm"
+                  ? "cp-report-step-active border-gov-blue bg-blue-50 text-gov-blue shadow-sm"
                   : done
-                    ? "border-emerald-200 bg-soft-green text-civic-emerald-deep cursor-pointer"
+                    ? "cp-report-step-done border-emerald-200 bg-soft-green text-civic-emerald-deep cursor-pointer"
                     : "border-border bg-surface text-muted-text cursor-default"
               )}
             >
@@ -234,9 +235,9 @@ export function CitizenReportPage() {
             {/* STEP 1: Describe Issue (+ Optional Gemini AI Assistant) */}
             {step === 1 ? (
               <div className="space-y-4">
-                <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
+                <div className="cp-ai-assist rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-gov-blue flex items-center gap-1.5">
+                    <span className="cp-ai-label text-xs font-bold text-gov-blue flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" />
                       Optional: Describe Naturally with Gemini AI
                     </span>

@@ -75,7 +75,7 @@ export function DemoRoleBanner() {
   });
 
   return (
-    <div className="relative border-b border-border bg-blue-50/80 text-primary-text">
+    <div className="cp-demo-banner relative border-b border-border bg-blue-50/80 text-primary-text">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 font-semibold text-white">

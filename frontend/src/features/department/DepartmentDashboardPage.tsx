@@ -109,7 +109,12 @@ export function DepartmentDashboardPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="cp-department-dashboard space-y-6">
+      <div className="cp-page-heading">
+        <span className="cp-page-eyebrow">SERVICE DELIVERY <span>·</span> BHUBANESWAR</span>
+        <h2 className="cp-page-title">Department &amp; crew coordination</h2>
+        <p>Review your team’s assigned reports, acknowledge verified emergencies, and keep work moving.</p>
+      </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="p-4">

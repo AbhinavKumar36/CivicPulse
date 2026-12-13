@@ -86,9 +86,10 @@ export function OperatorMapPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="cp-map-workspace space-y-4">
+      <div className="cp-page-heading flex flex-wrap items-center justify-between gap-3">
         <div>
+          <span className="cp-page-eyebrow">CITY INTELLIGENCE <span>·</span> BHUBANESWAR</span>
           <h2 className="text-xl font-bold text-primary-text">Interactive Civic &amp; Hotspot Map</h2>
           <p className="text-xs text-secondary-text">
             Showing {filteredIssues.length} database issue(s) • {hotspots?.length ?? 0} civic hotspot cluster(s)

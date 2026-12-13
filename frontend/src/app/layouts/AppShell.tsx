@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
+  Activity as CivicMark,
   AlertOctagon,
   Building2,
   ClipboardList,
@@ -90,10 +91,10 @@ export function AppShell({
           onClick={onClick}
           className={({ isActive }) =>
             cn(
-              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+              "cp-nav-link flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
               isActive
-                ? "bg-gov-blue text-white shadow-sm"
-                : "text-secondary-text hover:bg-muted hover:text-primary-text"
+                ? "cp-nav-link-active bg-gov-blue text-white shadow-sm"
+                : "cp-nav-link-idle text-secondary-text hover:bg-muted hover:text-primary-text"
             )
           }
         >
@@ -104,18 +105,18 @@ export function AppShell({
     });
 
   return (
-    <div className="min-h-screen bg-background text-primary-text flex flex-col">
+    <div className="cp-workspace min-h-screen bg-background text-primary-text flex flex-col">
       <DemoRoleBanner />
 
       <div className="flex flex-1">
         {/* Desktop Sidebar (CivicLensV2 260px rail) */}
         <aside
           aria-label="Sidebar navigation"
-          className="hidden md:flex md:w-64 md:flex-col md:border-r md:border-border md:bg-surface md:px-4 md:py-5 shrink-0"
+          className="cp-sidebar hidden md:flex md:w-64 md:flex-col md:px-4 md:py-5 shrink-0"
         >
-          <Link to="/" className="flex items-center gap-3 px-2 pb-5 border-b border-border">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gov-blue to-civic-emerald text-white font-bold shadow-sm">
-              CP
+          <Link to="/" className="cp-sidebar-brand flex items-center gap-3 px-2 pb-5 border-b border-border">
+            <div className="cp-sidebar-logo flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gov-blue to-civic-emerald text-white font-bold shadow-sm">
+              <CivicMark className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <span className="block text-base font-extrabold tracking-tight text-primary-text leading-none">
@@ -128,7 +129,7 @@ export function AppShell({
           </Link>
 
           <div className="mt-4 px-2">
-            <span className="inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gov-blue">
+            <span className="cp-role-label inline-flex items-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gov-blue">
               {ROLE_BADGE[area]}
             </span>
           </div>
@@ -137,7 +138,7 @@ export function AppShell({
             {renderLinks()}
           </nav>
 
-          <div className="mt-6 rounded-xl border border-emerald-200 bg-soft-green p-3 text-xs space-y-1">
+          <div className="cp-connection-card mt-6 rounded-xl border border-emerald-200 bg-soft-green p-3 text-xs space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-civic-emerald-deep">
               <ShieldCheck className="h-4 w-4" />
               <span>
@@ -155,8 +156,8 @@ export function AppShell({
         </aside>
 
         {/* Main Content Column */}
-        <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
-          <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur px-4 py-3 sm:px-6">
+        <div className="cp-workspace-body flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
+          <header className="cp-topbar sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur px-4 py-3 sm:px-6">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button
@@ -168,7 +169,7 @@ export function AppShell({
                   <Menu className="h-5 w-5" />
                 </button>
                 <div>
-                  <h1 className="text-base sm:text-lg font-bold text-primary-text leading-tight">
+                  <h1 className="cp-topbar-title text-base sm:text-lg font-bold text-primary-text leading-tight">
                     {title}
                   </h1>
                   <p className="text-xs text-secondary-text">{subtitle}</p>
@@ -208,7 +209,7 @@ export function AppShell({
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 flex w-72 flex-col bg-surface p-4 shadow-xl">
+          <div className="cp-mobile-drawer relative z-10 flex w-72 flex-col bg-surface p-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <span className="font-bold text-primary-text">Civic Pulse</span>
               <button
@@ -230,7 +231,7 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed bottom-0 inset-x-0 z-20 flex md:hidden border-t border-border bg-surface px-1 py-1.5 justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.06)]"
+        className="cp-mobile-dock fixed bottom-0 inset-x-0 z-20 flex md:hidden border-t border-border bg-surface px-1 py-1.5 justify-around shadow-[0_-4px_12px_rgba(15,23,42,0.06)]"
       >
         {navItems.slice(0, 4).map((item) => {
           const Icon = item.icon;

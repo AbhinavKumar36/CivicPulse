@@ -137,8 +137,9 @@ export function OperatorEmergenciesPage() {
   const pendingReports = (reports || []).filter((r) => r.status === "submitted");
 
   return (
-    <div className="space-y-5">
-      <div>
+    <div className="cp-emergency-operations space-y-5">
+      <div className="cp-page-heading">
+        <span className="cp-page-eyebrow">HUMAN-LED RESPONSE <span>·</span> CENTRAL OPERATIONS</span>
         <h2 className="text-xl font-bold text-primary-text flex items-center gap-2">
           <AlertOctagon className="h-5 w-5 text-danger" />
           Emergency Response &amp; SOS Command Center

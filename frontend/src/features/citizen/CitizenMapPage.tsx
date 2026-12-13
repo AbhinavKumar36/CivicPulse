@@ -57,9 +57,10 @@ export function CitizenMapPage() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="cp-community-map space-y-4">
+      <div className="cp-page-heading flex flex-wrap items-center justify-between gap-3">
         <div>
+          <span className="cp-page-eyebrow">CITY ATLAS <span>·</span> BHUBANESWAR</span>
           <h2 className="text-xl font-bold text-primary-text">Bhubaneswar City Issue Map</h2>
           <p className="text-xs text-secondary-text">
             Explore {filteredIssues.length} public civic issue(s) across 67 wards.

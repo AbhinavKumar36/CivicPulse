@@ -124,7 +124,12 @@ export function OperatorDashboardPage() {
   const critical = (issues || []).filter((i) => i.priority === "critical").length;
 
   return (
-    <div className="space-y-5">
+    <div className="cp-operator-dashboard space-y-5">
+      <div className="cp-page-heading">
+        <span className="cp-page-eyebrow">CITY OPERATIONS <span>·</span> BHUBANESWAR</span>
+        <h2 className="cp-page-title">City response, at a glance.</h2>
+        <p>Review reports, assess the priority, and decide on the next human-led action.</p>
+      </div>
       {/* Light-First KPI Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card>

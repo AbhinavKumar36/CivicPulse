@@ -81,9 +81,10 @@ export function CitizenReportsPage() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="cp-citizen-reports space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
+          <span className="cp-page-eyebrow">CITIZEN SERVICES <span>·</span> BHUBANESWAR</span>
           <h2 className="text-xl font-bold">Report Tracking</h2>
           <p className="text-sm text-secondary-text">
             Live status of civic reports stored in SQLite.

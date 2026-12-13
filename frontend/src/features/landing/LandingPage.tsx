@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity, ArrowDownRight, ArrowRight, AudioLines, BadgeCheck, Building2,
-  ChevronRight, CircleAlert, Clock3, FileImage, HeartPulse, MapPin, MessageSquareText,
+  ChevronRight, CircleAlert, Clock3, FileImage, HeartPulse, Map, MapPin, MessageSquareText,
   Shield, ShieldAlert, Sparkles, Waves,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -22,9 +22,64 @@ const WORKSPACES = [
   { number: "04", name: "Field teams", detail: "Track assigned work and share progress from the field.", link: "/worker", label: "Open field desk" },
 ];
 
+function getWardRings(geoJson: Awaited<ReturnType<typeof civicApi.getWardsGeoJson>> | undefined) {
+  const rings: Array<Array<[number, number]>> = [];
+
+  const collectRings = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    const firstPoint = value[0];
+    if (value.length > 3 && Array.isArray(firstPoint) && typeof firstPoint[0] === "number") {
+      rings.push(value as Array<[number, number]>);
+      return;
+    }
+    value.forEach(collectRings);
+  };
+
+  const collectGeometry = (geometry: NonNullable<Awaited<ReturnType<typeof civicApi.getWardsGeoJson>>["features"][number]["geometry"]>) => {
+    if ("geometries" in geometry) {
+      geometry.geometries.forEach(collectGeometry);
+    } else {
+      collectRings(geometry.coordinates);
+    }
+  };
+
+  (geoJson?.features || []).forEach((feature) => {
+    if (feature.geometry) collectGeometry(feature.geometry);
+  });
+  if (!rings.length) return [];
+
+  let west = Infinity;
+  let east = -Infinity;
+  let south = Infinity;
+  let north = -Infinity;
+  rings.forEach((ring) => ring.forEach(([longitude, latitude]) => {
+    west = Math.min(west, longitude);
+    east = Math.max(east, longitude);
+    south = Math.min(south, latitude);
+    north = Math.max(north, latitude);
+  }));
+  const scale = Math.min(184 / (east - west || 1), 118 / (north - south || 1));
+  const offsetX = (220 - (east - west) * scale) / 2;
+  const offsetY = (150 - (north - south) * scale) / 2;
+
+  return rings.map((ring, index) => {
+    const points = ring.map(([longitude, latitude]) => [
+      (longitude - west) * scale + offsetX,
+      150 - ((latitude - south) * scale + offsetY),
+    ]);
+    return {
+      key: `ward-boundary-${index}`,
+      fill: index % 2 === 0 ? "#e5ead8" : "#edf0e3",
+      path: `${points.map(([x, y], pointIndex) => `${pointIndex ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`).join("")}Z`,
+    };
+  });
+}
+
 export function LandingPage() {
   const { data: health } = useQuery({ queryKey: ["health"], queryFn: civicApi.getHealth, staleTime: 30_000 });
   const { data: gemini } = useQuery({ queryKey: ["gemini-health"], queryFn: geminiApi.checkHealth, staleTime: 60_000, retry: false });
+  const { data: wardGeoJson, isError: wardGeoError } = useQuery({ queryKey: ["ward-geojson"], queryFn: civicApi.getWardsGeoJson, staleTime: 300_000, retry: false });
+  const wardPaths = getWardRings(wardGeoJson);
 
   return (
     <div className="cp-landing">
@@ -61,6 +116,15 @@ export function LandingPage() {
               <div className="cp-situation-detail"><MapPin size={15} /><span><strong>Location</strong><small>School and blocked road · exact location not yet confirmed</small></span><ChevronRight size={15} /></div>
               <div className="cp-situation-detail"><Waves size={15} /><span><strong>Risk to check</strong><small>Rising water and children potentially needing assistance</small></span><ChevronRight size={15} /></div>
               <div className="cp-situation-detail"><Clock3 size={15} /><span><strong>Next step</strong><small>Confirm location and alert the responsible human operator</small></span><ChevronRight size={15} /></div>
+            </div>
+            <div className="cp-atlas-strip">
+              <div className="cp-atlas-map-frame">
+                <svg viewBox="0 0 220 150" role="img" aria-label="Municipal ward boundaries of Bhubaneswar" focusable="false">
+                  {wardPaths.map((ward) => <path key={ward.key} d={ward.path} fill={ward.fill} stroke="#7f9478" strokeWidth=".65" vectorEffect="non-scaling-stroke" />)}
+                </svg>
+                {!wardPaths.length ? <span className="cp-atlas-loading">{wardGeoError ? "Ward boundary layer unavailable" : "Loading municipal boundaries…"}</span> : null}
+              </div>
+              <div className="cp-atlas-caption"><span className="cp-note-label">THE CITY, IN CONTEXT</span><strong>Bhubaneswar</strong><span><Map size={12} /> {wardGeoJson ? `${wardGeoJson.features.length} municipal ward boundaries` : wardGeoError ? "Boundary layer unavailable" : "Ward boundaries loading…"}</span><span className="cp-atlas-note">Boundary reference · no live responder tracking</span></div>
             </div>
             <div className="cp-casefile-foot"><span><Sparkles size={14} /> Gemini-assisted structuring</span><span><Shield size={13} /> Review before acting</span></div>
             <div className="cp-casefile-index">01 <span>—</span> 04</div>

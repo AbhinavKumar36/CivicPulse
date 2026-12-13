@@ -108,9 +108,10 @@ export function WorkerTasksPage() {
   const visibleTasks = taskTab === "active" ? activeTasks : completedTasks;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="cp-field-workspace mx-auto max-w-5xl space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
+          <span className="cp-page-eyebrow">FIELD OPERATIONS <span>·</span> BHUBANESWAR</span>
           <h2 className="text-xl font-bold">Field Worker Tasks</h2>
           <p className="text-sm text-secondary-text">
             Acknowledge dispatched tasks, update progress, and upload completion proof.

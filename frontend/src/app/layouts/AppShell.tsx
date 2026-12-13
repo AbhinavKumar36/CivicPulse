@@ -182,8 +182,8 @@ export function AppShell({
                 <span className="hidden sm:inline">
                   {health?.status === "ok"
                     ? rtConnected
-                      ? "Supabase Live"
-                      : "Supabase Connected"
+                      ? "Live Sync"
+                      : "Online"
                     : "Connecting..."}
                 </span>
               </span>

@@ -168,7 +168,7 @@ export function CitizenOverviewPage() {
           ) : (
             <Card>
               <CardHeader className="pb-1">
-                <p className="text-xs text-muted-text">Real-time updates from Supabase</p>
+                <p className="text-xs text-muted-text">Real-time civic updates</p>
               </CardHeader>
               <CardContent className="space-y-2">
                 {notifications.slice(0, 6).map((n) => (

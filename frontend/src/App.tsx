@@ -64,8 +64,8 @@ export function App() {
               />
             }
           >
-            <Route index element={<OperatorDashboardPage />} />
-            <Route path="issues" element={<OperatorDashboardPage />} />
+            <Route index element={<OperatorDashboardPage mode="command" />} />
+            <Route path="issues" element={<OperatorDashboardPage mode="issues" />} />
             <Route path="map" element={<OperatorMapPage />} />
             <Route path="emergencies" element={<OperatorEmergenciesPage />} />
           </Route>

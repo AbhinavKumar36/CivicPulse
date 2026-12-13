@@ -83,7 +83,7 @@ export function DemoRoleBanner() {
             DEMO MODE
           </span>
           <span className="text-slate-200">
-            Bhubaneswar Pilot • Simulated Role Switcher &amp; Mock DigiLocker
+            Bhubaneswar Municipal Pilot • Interactive Role Preview
           </span>
           {context?.active_persona ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2.5 py-0.5 font-medium text-white">

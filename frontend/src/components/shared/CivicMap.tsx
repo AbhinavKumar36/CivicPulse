@@ -1,4 +1,6 @@
-import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import { LocateFixed } from "lucide-react";
+import { useState } from "react";
+import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { EmergencyIncident, Hotspot, IssueSummary } from "@/types/civic";
 
@@ -18,6 +20,48 @@ function ClickPicker({ onPick }: { onPick: (lat: number, lng: number) => void })
     },
   });
   return null;
+}
+
+function LocateMeControl({
+  onLocated,
+}: {
+  onLocated: (lat: number, lng: number) => void;
+}) {
+  const map = useMap();
+  const [locating, setLocating] = useState(false);
+
+  const handleLocate = () => {
+    if (!navigator.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        map.flyTo([lat, lng], 15, { duration: 0.8 });
+        onLocated(lat, lng);
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleLocate();
+      }}
+      title="Center map on my current location"
+      className="absolute right-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-md hover:bg-slate-50"
+    >
+      <LocateFixed className={`h-3.5 w-3.5 text-emerald-700 ${locating ? "animate-pulse" : ""}`} />
+      <span>{locating ? "Locating..." : "Locate Me"}</span>
+    </button>
+  );
 }
 
 export function CivicMap({
@@ -45,6 +89,7 @@ export function CivicMap({
   onSelectWard?: (wardno: string) => void;
   heightClass?: string;
 }) {
+  const [myLocation, setMyLocation] = useState<{ lat: number; lng: number } | null>(null);
   const validIssues = issues.filter(
     (i) => Number.isFinite(i.latitude) && Number.isFinite(i.longitude)
   );
@@ -61,8 +106,14 @@ export function CivicMap({
         : BHUBANESWAR_CENTER;
 
   return (
-    <div className={`w-full overflow-hidden rounded-xl border border-border ${heightClass}`}>
+    <div className={`relative w-full overflow-hidden rounded-xl border border-border ${heightClass}`}>
       <MapContainer center={center} zoom={12} className="h-full w-full z-0">
+        <LocateMeControl
+          onLocated={(lat, lng) => {
+            setMyLocation({ lat, lng });
+            if (onSelectLocation) onSelectLocation(lat, lng);
+          }}
+        />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -93,6 +144,18 @@ export function CivicMap({
               }
             }}
           />
+        ) : null}
+
+        {myLocation ? (
+          <CircleMarker
+            center={[myLocation.lat, myLocation.lng]}
+            radius={9}
+            pathOptions={{ color: "#1D4ED8", fillColor: "#3B82F6", fillOpacity: 0.9, weight: 2.5 }}
+          >
+            <Popup>
+              <div className="text-xs font-semibold">Your current location</div>
+            </Popup>
+          </CircleMarker>
         ) : null}
 
         {selectedLocation ? (

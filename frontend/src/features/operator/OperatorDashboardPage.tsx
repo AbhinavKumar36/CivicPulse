@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, Copy, FileImage, MapPin, Search, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { AlertTriangle, ArrowRight, Check, Copy, FileImage, LayoutDashboard, Map, MapPin, Search, ShieldAlert, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/Button";
@@ -13,7 +14,7 @@ import { civicApi } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/utils";
 import type { IssuePriority, IssueStatus } from "@/types/civic";
 
-export function OperatorDashboardPage() {
+export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" | "issues" }) {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -126,57 +127,113 @@ export function OperatorDashboardPage() {
   return (
     <div className="cp-operator-dashboard space-y-5">
       <div className="cp-page-heading">
-        <span className="cp-page-eyebrow">CITY OPERATIONS <span>·</span> BHUBANESWAR</span>
-        <h2 className="cp-page-title">City response, at a glance.</h2>
-        <p>Review reports, assess the priority, and decide on the next human-led action.</p>
-      </div>
-      {/* Light-First KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Visible Queue</p>
-            <p className="mt-1 text-2xl font-bold text-primary-text">{total}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Awaiting Triage</p>
-            <p className="mt-1 text-2xl font-bold text-warning">{untriaged}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Critical Priority</p>
-            <p className="mt-1 text-2xl font-bold text-danger">{critical}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Active Departments</p>
-            <p className="mt-1 text-2xl font-bold text-gov-blue">{departments?.length ?? 0}</p>
-          </CardContent>
-        </Card>
+        <span className="cp-page-eyebrow">
+          {mode === "command" ? "COMMAND CENTER" : "ISSUE MANAGEMENT"} <span>·</span> BHUBANESWAR
+        </span>
+        <h2 className="cp-page-title">
+          {mode === "command" ? "City response, at a glance." : "Issue triage & department dispatch."}
+        </h2>
+        <p>
+          {mode === "command"
+            ? "Monitor citywide queue metrics, priority breakdowns, and jump into active operations."
+            : "Search reports, verify details, adjust priority with audit reasons, link duplicates, and assign departments."}
+        </p>
       </div>
 
-      {/* Real DB Status Distribution Chart */}
-      {statusChartData.length > 0 ? (
-        <Card>
-          <CardHeader className="pb-1">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary-text">
-              Live Queue Distribution (Derived from Supabase)
-            </h3>
-          </CardHeader>
-          <CardContent className="h-36">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statusChartData}>
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#475569" }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#2563EB" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+      {mode === "command" ? (
+        <>
+          {/* Light-First KPI Strip */}
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Card>
+              <CardContent className="p-4">
+                <p className="text-xs font-medium text-secondary-text">Visible Queue</p>
+                <p className="mt-1 text-2xl font-bold text-primary-text">{total}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <p className="text-xs font-medium text-secondary-text">Awaiting Triage</p>
+                <p className="mt-1 text-2xl font-bold text-warning">{untriaged}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <p className="text-xs font-medium text-secondary-text">Critical Priority</p>
+                <p className="mt-1 text-2xl font-bold text-danger">{critical}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-4">
+                <p className="text-xs font-medium text-secondary-text">Active Departments</p>
+                <p className="mt-1 text-2xl font-bold text-gov-blue">{departments?.length ?? 0}</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Quick Command Shortcuts */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Link
+              to="/operator/issues"
+              className="flex items-center justify-between rounded-xl border border-border bg-surface p-4 hover:border-emerald-600 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <LayoutDashboard className="h-5 w-5 text-emerald-700" />
+                <div>
+                  <p className="text-sm font-semibold text-primary-text">Open Issue Management</p>
+                  <p className="text-xs text-secondary-text">{untriaged} awaiting triage</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-text" />
+            </Link>
+            <Link
+              to="/operator/map"
+              className="flex items-center justify-between rounded-xl border border-border bg-surface p-4 hover:border-emerald-600 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <Map className="h-5 w-5 text-gov-blue" />
+                <div>
+                  <p className="text-sm font-semibold text-primary-text">Open Live Civic Map</p>
+                  <p className="text-xs text-secondary-text">Wards, markers &amp; hotspots</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-text" />
+            </Link>
+            <Link
+              to="/operator/emergencies"
+              className="flex items-center justify-between rounded-xl border border-border bg-surface p-4 hover:border-red-500 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <ShieldAlert className="h-5 w-5 text-danger" />
+                <div>
+                  <p className="text-sm font-semibold text-primary-text">Emergency &amp; SOS Desk</p>
+                  <p className="text-xs text-secondary-text">Verify incidents &amp; broadcasts</p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-text" />
+            </Link>
+          </div>
+
+          {/* Real DB Status Distribution Chart */}
+          {statusChartData.length > 0 ? (
+            <Card>
+              <CardHeader className="pb-1">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary-text">
+                  Live Queue Distribution
+                </h3>
+              </CardHeader>
+              <CardContent className="h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={statusChartData}>
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#475569" }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#475569" }} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#2563EB" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          ) : null}
+        </>
       ) : null}
 
       {/* Filters */}

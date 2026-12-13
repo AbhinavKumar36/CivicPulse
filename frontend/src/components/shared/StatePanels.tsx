@@ -14,7 +14,7 @@ export function SkeletonCard() {
   );
 }
 
-export function LoadingState({ label = "Loading live records from Supabase..." }: { label?: string }) {
+export function LoadingState({ label = "Loading civic records..." }: { label?: string }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label={label}>
       <div className="flex items-center gap-2 text-xs font-medium text-secondary-text">

@@ -172,7 +172,7 @@ export function OperatorMapPage() {
       ) : null}
 
       {isLoading ? (
-        <LoadingState label="Loading map markers from Supabase..." />
+        <LoadingState label="Loading civic map..." />
       ) : isError ? (
         <ErrorState message={(error as Error).message} onRetry={() => refetch()} />
       ) : (

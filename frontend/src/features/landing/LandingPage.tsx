@@ -84,7 +84,7 @@ export function LandingPage() {
 
   return (
     <div className="cp-landing">
-      <div className="cp-edition"><span className="cp-edition-dot" /> BHUBANESWAR, ODISHA <span className="cp-edition-divider">/</span> A CIVIC RESPONSE DESK <span className="cp-edition-right"><Shield size={13} /> An advisory civic pilot</span></div>
+      <div className="cp-edition"><span className="cp-edition-dot" /> BHUBANESWAR, ODISHA <span className="cp-edition-divider">/</span> A CIVIC RESPONSE DESK <span className="cp-edition-right"><Shield size={13} /> Bhubaneswar Civic Pilot</span></div>
 
       <header className="cp-header">
         <Link to="/" className="cp-brand" aria-label="Civic Pulse home">
@@ -151,8 +151,8 @@ export function LandingPage() {
         <section className="cp-footer-cta"><div><span className="cp-kicker cp-kicker-light"><span /> YOUR CITY, MORE CLEARLY CONNECTED</span><h2>Start with what<br />you know.</h2><p>A few real details can give someone the context they need to respond.</p></div><div className="cp-footer-actions"><Link to="/citizen/emergency" className="cp-button cp-button-light"><CircleAlert size={16} /> Report an emergency <ArrowRight size={16} /></Link><Link to="/citizen/report" className="cp-footer-secondary">Or report a civic issue <ArrowRight size={15} /></Link><span className="cp-footer-ai"><span className="cp-config-dot" /> Gemini {gemini?.configured ? "advisory available" : "advisory status unknown"}<span> · </span> {health?.status === "ok" ? "civic database connected" : "database connection not confirmed"}</span></div></section>
       </main>
 
-      <footer className="cp-footer"><Link to="/" className="cp-footer-brand"><CivicPulseLogo className="h-7 w-7" /><CivicPulseWordmark className="h-7 w-auto mix-blend-multiply" /></Link><span>BHUBANESWAR, ODISHA <span className="cp-footer-dot">·</span> AN OPERATIONAL DEMONSTRATION</span><Link to="/operator" className="cp-footer-operator">OPERATOR WORKSPACE <ArrowRight size={13} /></Link></footer>
-      <div className="cp-prototype-disclaimer"><ShieldAlert size={13} /> Demonstration environment. Authentication, responder locations and dispatch are simulated. Gemini suggestions are advisory and require human verification.</div>
+      <footer className="cp-footer"><Link to="/" className="cp-footer-brand"><CivicPulseLogo className="h-7 w-7" /><CivicPulseWordmark className="h-7 w-auto mix-blend-multiply" /></Link><span>BHUBANESWAR, ODISHA <span className="cp-footer-dot">·</span> BHUBANESWAR CIVIC PILOT</span><Link to="/operator" className="cp-footer-operator">OPERATOR WORKSPACE <ArrowRight size={13} /></Link></footer>
+      <div className="cp-prototype-disclaimer"><ShieldAlert size={13} /> Pilot preview environment · Role switching is for demonstration; AI suggestions are advisory and reviewed by municipal operators.</div>
     </div>
   );
 }

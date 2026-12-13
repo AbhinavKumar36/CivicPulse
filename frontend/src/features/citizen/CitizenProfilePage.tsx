@@ -42,8 +42,8 @@ export function CitizenProfilePage() {
           <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 flex items-start gap-2">
             <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              <strong>Mock DigiLocker KYC ({context?.kyc_adapter || "mock-digilocker-dev-only"}):</strong>{" "}
-              This public demo uses browser-isolated synthetic personas and does not store real citizen identity documents.
+              <strong>DigiLocker Verification (Demo Preview):</strong>{" "}
+              This public preview uses simulated citizen personas and does not store real identity documents.
             </span>
           </div>
         </CardContent>

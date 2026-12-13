@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { useToast } from "@/app/providers/ToastProvider";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -47,6 +48,7 @@ export function CitizenReportPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { lang, t } = useLanguage();
   const [step, setStep] = useState(1);
   const [inputMode, setInputMode] = useState<"text" | "voice" | "image">("text");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -136,7 +138,7 @@ export function CitizenReportPage() {
       start: () => void;
       stop: () => void;
     })();
-    recognition.lang = "en-IN";
+    recognition.lang = lang === "hi" ? "hi-IN" : "en-IN";
     recognition.interimResults = false;
     recognition.continuous = false;
     recognition.onresult = (event) => {
@@ -259,10 +261,10 @@ export function CitizenReportPage() {
   return (
     <div className="cp-report-builder mx-auto max-w-3xl space-y-6">
       <div className="cp-page-heading">
-        <span className="cp-page-eyebrow">CITIZEN SERVICES <span>·</span> BHUBANESWAR</span>
-        <h2 className="cp-page-title text-2xl font-bold tracking-tight text-primary-text">Guided Civic Reporting</h2>
+        <span className="cp-page-eyebrow">{t("report.eyebrow")}</span>
+        <h2 className="cp-page-title text-2xl font-bold tracking-tight text-primary-text">{t("report.title")}</h2>
         <p className="text-sm text-secondary-text">
-          Complete the 5 simple steps below to submit your report to municipal authorities.
+          {t("report.subtitle")}
         </p>
       </div>
 
@@ -271,6 +273,7 @@ export function CitizenReportPage() {
         {STEPS.map((s) => {
           const active = s.num === step;
           const done = s.num < step;
+          const stepLabel = t(`report.step${s.num}` as Parameters<typeof t>[0]);
           return (
             <button
               key={s.num}
@@ -288,7 +291,7 @@ export function CitizenReportPage() {
               <span className="text-[11px] font-bold">
                 {done ? "✓" : `0${s.num}`}
               </span>
-              <span className="text-xs font-semibold truncate max-w-full">{s.label}</span>
+              <span className="text-xs font-semibold truncate max-w-full">{stepLabel}</span>
             </button>
           );
         })}
@@ -307,7 +310,7 @@ export function CitizenReportPage() {
             {step === 1 ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-secondary-text mr-1">Input Mode:</span>
+                  <span className="text-xs font-semibold text-secondary-text mr-1">{t("report.inputMode")}</span>
                   <button
                     type="button"
                     onClick={() => setInputMode("text")}
@@ -319,7 +322,7 @@ export function CitizenReportPage() {
                     )}
                   >
                     <FileText className="h-3.5 w-3.5" />
-                    Text
+                    {t("report.modeText")}
                   </button>
                   <button
                     type="button"
@@ -332,7 +335,7 @@ export function CitizenReportPage() {
                     )}
                   >
                     <Mic className="h-3.5 w-3.5" />
-                    Voice
+                    {t("report.modeVoice")}
                   </button>
                   <button
                     type="button"
@@ -345,7 +348,7 @@ export function CitizenReportPage() {
                     )}
                   >
                     <Camera className="h-3.5 w-3.5" />
-                    Image {selectedFile ? "✓" : ""}
+                    {t("report.modeImage")} {selectedFile ? "✓" : ""}
                   </button>
                 </div>
 
@@ -353,9 +356,9 @@ export function CitizenReportPage() {
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-primary-text">Voice-to-Text Reporting</p>
+                        <p className="text-sm font-semibold text-primary-text">{t("report.voiceTitle")}</p>
                         <p className="text-xs text-secondary-text">
-                          Speak in English or local phrasing — your words are added directly to the report.
+                          {t("report.voiceDesc")}
                         </p>
                       </div>
                       <Button
@@ -365,7 +368,7 @@ export function CitizenReportPage() {
                         onClick={toggleVoiceRecording}
                       >
                         {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                        {isRecording ? "Stop Listening" : "Start Voice Input"}
+                        {isRecording ? t("report.voiceStop") : t("report.voiceStart")}
                       </Button>
                     </div>
                     {voiceStatus ? (
@@ -431,9 +434,9 @@ export function CitizenReportPage() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="cp-ai-label text-xs font-bold text-gov-blue flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4" />
-                      Optional: Describe Naturally with Gemini AI
+                      {t("report.aiOptional")}
                     </span>
-                    <span className="text-[10px] font-medium text-secondary-text">Advisory Only</span>
+                    <span className="text-[10px] font-medium text-secondary-text">{t("report.advisoryOnly")}</span>
                   </div>
                   <Textarea
                     placeholder="e.g. There is a lot of garbage accumulating near our local market for the last three days..."
@@ -450,7 +453,7 @@ export function CitizenReportPage() {
                       onClick={() => aiMutation.mutate()}
                     >
                       <Sparkles className="h-3.5 w-3.5" />
-                      {aiMutation.isPending ? "Analyzing..." : "Structure with Gemini AI"}
+                      {aiMutation.isPending ? t("report.aiAnalyzing") : t("report.aiBtn")}
                     </Button>
                   </div>
                   {aiError ? (
@@ -472,13 +475,13 @@ export function CitizenReportPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold">Issue Title *</label>
+                  <label className="mb-1 block text-xs font-semibold">{t("report.titleLabel")}</label>
                   <Input placeholder="e.g. Deep pothole near Sahid Nagar Bus Stop" {...register("title")} />
                   {errors.title ? <p className="mt-1 text-xs text-danger">{errors.title.message}</p> : null}
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold">Detailed Description *</label>
+                  <label className="mb-1 block text-xs font-semibold">{t("report.descLabel")}</label>
                   <Textarea placeholder="Describe the issue, landmark, and impact on citizens..." {...register("description")} />
                   {errors.description ? <p className="mt-1 text-xs text-danger">{errors.description.message}</p> : null}
                 </div>

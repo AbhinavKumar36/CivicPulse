@@ -1,3 +1,4 @@
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { LocateFixed } from "lucide-react";
 import { useState } from "react";
 import { CircleMarker, GeoJSON, MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
@@ -28,6 +29,7 @@ function LocateMeControl({
   onLocated: (lat: number, lng: number) => void;
 }) {
   const map = useMap();
+  const { t } = useLanguage();
   const [locating, setLocating] = useState(false);
 
   const handleLocate = () => {
@@ -59,7 +61,7 @@ function LocateMeControl({
       className="absolute right-3 top-3 z-[400] inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-md hover:bg-slate-50"
     >
       <LocateFixed className={`h-3.5 w-3.5 text-emerald-700 ${locating ? "animate-pulse" : ""}`} />
-      <span>{locating ? "Locating..." : "Locate Me"}</span>
+      <span>{locating ? t("common.locating") : t("common.locateMe")}</span>
     </button>
   );
 }
@@ -89,6 +91,7 @@ export function CivicMap({
   onSelectWard?: (wardno: string) => void;
   heightClass?: string;
 }) {
+  const { t } = useLanguage();
   const [myLocation, setMyLocation] = useState<{ lat: number; lng: number } | null>(null);
   const validIssues = issues.filter(
     (i) => Number.isFinite(i.latitude) && Number.isFinite(i.longitude)
@@ -153,7 +156,7 @@ export function CivicMap({
             pathOptions={{ color: "#1D4ED8", fillColor: "#3B82F6", fillOpacity: 0.9, weight: 2.5 }}
           >
             <Popup>
-              <div className="text-xs font-semibold">Your current location</div>
+              <div className="text-xs font-semibold">{t("common.yourLocation")}</div>
             </Popup>
           </CircleMarker>
         ) : null}

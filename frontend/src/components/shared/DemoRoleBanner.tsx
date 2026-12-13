@@ -3,6 +3,8 @@ import { Bell, CheckCircle2, Eye, ShieldAlert, UserCheck, X } from "lucide-react
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAccessibility } from "@/app/providers/AccessibilityProvider";
+import { useLanguage } from "@/app/providers/LanguageProvider";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { civicApi } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/utils";
 import type { DemoRole } from "@/types/civic";
@@ -24,6 +26,7 @@ const ROLE_LABEL: Record<DemoRole, string> = {
 export function DemoRoleBanner() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const [notifOpen, setNotifOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
   const {
@@ -80,10 +83,10 @@ export function DemoRoleBanner() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2 py-0.5 font-semibold text-white">
             <ShieldAlert className="h-3.5 w-3.5 text-amber-100" aria-hidden="true" />
-            DEMO MODE
+            {t("banner.demoMode")}
           </span>
           <span className="text-slate-200">
-            Bhubaneswar Municipal Pilot • Interactive Role Preview
+            {t("banner.subtitle")}
           </span>
           {context?.active_persona ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2.5 py-0.5 font-medium text-white">
@@ -94,17 +97,19 @@ export function DemoRoleBanner() {
         </div>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher variant="dark" />
+
           <button
             type="button"
             onClick={() => {
               setA11yOpen((v) => !v);
               setNotifOpen(false);
             }}
-            aria-label="Accessibility preferences"
+            aria-label={t("banner.accessibility")}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
           >
             <Eye className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-            <span className="hidden sm:inline">Accessibility</span>
+            <span className="hidden sm:inline">{t("banner.accessibility")}</span>
           </button>
 
           <button
@@ -113,11 +118,11 @@ export function DemoRoleBanner() {
               setNotifOpen((v) => !v);
               setA11yOpen(false);
             }}
-            aria-label={`Notifications (${unreadCount} unread)`}
+            aria-label={`${t("banner.notifications")} (${unreadCount})`}
             className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/20"
           >
             <Bell className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
-            <span>{unreadCount} unread</span>
+            <span>{unreadCount} {t("banner.unread")}</span>
           </button>
 
           <label className="sr-only" htmlFor="demo-role-select">
@@ -132,7 +137,7 @@ export function DemoRoleBanner() {
           >
             {(roles || []).map((p) => (
               <option key={p.id} value={p.role}>
-                Role: {ROLE_LABEL[p.role]}
+                {t(`role.${p.role}` as Parameters<typeof t>[0]) || ROLE_LABEL[p.role]}
               </option>
             ))}
           </select>
@@ -142,21 +147,21 @@ export function DemoRoleBanner() {
       {a11yOpen ? (
         <div className="absolute right-4 top-11 z-40 w-72 rounded-xl border border-border bg-white p-4 text-primary-text shadow-xl space-y-3">
           <div className="flex items-center justify-between border-b border-border pb-2">
-            <span className="text-xs font-bold">Accessibility Preferences</span>
-            <button type="button" onClick={() => setA11yOpen(false)} aria-label="Close accessibility menu">
+            <span className="text-xs font-bold">{t("banner.a11yTitle")}</span>
+            <button type="button" onClick={() => setA11yOpen(false)} aria-label={t("common.close")}>
               <X className="h-4 w-4 text-muted-text" />
             </button>
           </div>
           <label className="flex items-center justify-between text-xs cursor-pointer">
-            <span>Large Text (18px base)</span>
+            <span>{t("banner.largeText")}</span>
             <input type="checkbox" checked={largeText} onChange={toggleLargeText} className="h-4 w-4 accent-gov-blue" />
           </label>
           <label className="flex items-center justify-between text-xs cursor-pointer">
-            <span>High Contrast Borders</span>
+            <span>{t("banner.highContrast")}</span>
             <input type="checkbox" checked={highContrast} onChange={toggleHighContrast} className="h-4 w-4 accent-gov-blue" />
           </label>
           <label className="flex items-center justify-between text-xs cursor-pointer">
-            <span>Reduced Motion</span>
+            <span>{t("banner.reducedMotion")}</span>
             <input type="checkbox" checked={reducedMotion} onChange={toggleReducedMotion} className="h-4 w-4 accent-gov-blue" />
           </label>
         </div>

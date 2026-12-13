@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Bell, CheckCircle2, ClipboardList, FilePlus2, Map, Sparkles, ThumbsUp } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -10,6 +11,7 @@ import { formatDateTime } from "@/lib/utils";
 
 export function CitizenOverviewPage() {
   const queryClient = useQueryClient();
+  const { lang, t } = useLanguage();
 
   const { data: context } = useQuery({
     queryKey: ["demo-context"],
@@ -49,26 +51,26 @@ export function CitizenOverviewPage() {
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-emerald-200 px-3 py-0.5 text-xs font-semibold text-civic-emerald-deep">
               <Sparkles className="h-3.5 w-3.5" />
-              Welcome, {context?.active_persona?.display_name || "Citizen"}
+              {t("citizen.welcome")}, {context?.active_persona?.display_name || t("role.citizen")}
             </span>
             <h2 className="text-2xl font-bold tracking-tight text-primary-text">
-              Make Your Neighbourhood Better
+              {t("citizen.heroTitle")}
             </h2>
             <p className="text-sm text-secondary-text max-w-xl">
-              Report potholes, water leaks, streetlight outages, or waste issues in Bhubaneswar and track live municipal progress.
+              {t("citizen.heroDesc")}
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link to="/citizen/report">
               <Button variant="emerald" size="lg">
                 <FilePlus2 className="h-4 w-4" />
-                Report an Issue
+                {t("citizen.reportIssue")}
               </Button>
             </Link>
             <Link to="/citizen/map">
               <Button variant="outline" size="lg">
                 <Map className="h-4 w-4 text-gov-blue" />
-                City Map
+                {t("citizen.cityMap")}
               </Button>
             </Link>
           </div>
@@ -79,19 +81,19 @@ export function CitizenOverviewPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Total Civic Reports</p>
+            <p className="text-xs font-medium text-secondary-text">{t("citizen.totalReports")}</p>
             <p className="mt-1 text-2xl font-bold text-primary-text">{isLoading ? "…" : totalCount}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-secondary-text">Active / In Progress</p>
+            <p className="text-xs font-medium text-secondary-text">{t("citizen.activeReports")}</p>
             <p className="mt-1 text-2xl font-bold text-gov-blue">{isLoading ? "…" : activeIssues.length}</p>
           </CardContent>
         </Card>
         <Card className="bg-soft-green/50 border-emerald-200">
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-civic-emerald-deep">Resolved Issues</p>
+            <p className="text-xs font-medium text-civic-emerald-deep">{t("citizen.resolvedIssues")}</p>
             <p className="mt-1 text-2xl font-bold text-civic-emerald">{isLoading ? "…" : resolvedIssues.length}</p>
           </CardContent>
         </Card>
@@ -100,9 +102,9 @@ export function CitizenOverviewPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-primary-text">Recent Community Reports</h3>
+            <h3 className="text-sm font-bold text-primary-text">{t("citizen.recentReports")}</h3>
             <Link to="/citizen/reports" className="inline-flex items-center gap-1 text-xs font-semibold text-gov-blue hover:underline">
-              View All Reports <ArrowRight className="h-3.5 w-3.5" />
+              {t("citizen.viewAllReports")} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -112,11 +114,11 @@ export function CitizenOverviewPage() {
             <ErrorState message={(error as Error).message} onRetry={() => refetch()} />
           ) : !issues?.length ? (
             <EmptyState
-              title="No civic issues reported yet"
-              description="Be the first to report a civic issue in Bhubaneswar using our guided 5-step wizard."
+              title={lang === "hi" ? "अभी तक कोई नागरिक समस्या दर्ज नहीं हुई है" : "No civic issues reported yet"}
+              description={lang === "hi" ? "हमारे 5-चरणीय विज़ार्ड से भुवनेश्वर में पहली समस्या दर्ज करें।" : "Be the first to report a civic issue in Bhubaneswar using our guided 5-step wizard."}
               action={
                 <Link to="/citizen/report">
-                  <Button variant="emerald" size="sm">Submit First Report</Button>
+                  <Button variant="emerald" size="sm">{t("citizen.reportIssue")}</Button>
                 </Link>
               }
             />
@@ -158,7 +160,7 @@ export function CitizenOverviewPage() {
         <div className="space-y-4">
           <h3 className="text-sm font-bold text-primary-text flex items-center gap-1.5">
             <Bell className="h-4 w-4 text-gov-blue" />
-            Citizen Notifications
+            {t("citizen.notifications")}
           </h3>
           {!notifications?.length ? (
             <EmptyState
@@ -168,7 +170,7 @@ export function CitizenOverviewPage() {
           ) : (
             <Card>
               <CardHeader className="pb-1">
-                <p className="text-xs text-muted-text">Real-time civic updates</p>
+                <p className="text-xs text-muted-text">{t("citizen.realtimeLabel")}</p>
               </CardHeader>
               <CardContent className="space-y-2">
                 {notifications.slice(0, 6).map((n) => (

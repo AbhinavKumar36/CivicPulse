@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Check, Copy, FileImage, LayoutDashboard, Map, MapPin, Search, ShieldAlert, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { PriorityBadge, StatusBadge } from "@/components/ui/Badge";
@@ -16,6 +17,7 @@ import type { IssuePriority, IssueStatus } from "@/types/civic";
 
 export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" | "issues" }) {
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
@@ -128,15 +130,13 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
     <div className="cp-operator-dashboard space-y-5">
       <div className="cp-page-heading">
         <span className="cp-page-eyebrow">
-          {mode === "command" ? "COMMAND CENTER" : "ISSUE MANAGEMENT"} <span>·</span> BHUBANESWAR
+          {mode === "command" ? t("op.cmdEyebrow") : t("op.issEyebrow")} <span>·</span> {t("landing.atlasCity")}
         </span>
         <h2 className="cp-page-title">
-          {mode === "command" ? "City response, at a glance." : "Issue triage & department dispatch."}
+          {mode === "command" ? t("op.cmdTitle") : t("op.issTitle")}
         </h2>
         <p>
-          {mode === "command"
-            ? "Monitor citywide queue metrics, priority breakdowns, and jump into active operations."
-            : "Search reports, verify details, adjust priority with audit reasons, link duplicates, and assign departments."}
+          {mode === "command" ? t("op.cmdDesc") : t("op.issDesc")}
         </p>
       </div>
 
@@ -146,25 +146,25 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Card>
               <CardContent className="p-4">
-                <p className="text-xs font-medium text-secondary-text">Visible Queue</p>
+                <p className="text-xs font-medium text-secondary-text">{t("op.visibleQueue")}</p>
                 <p className="mt-1 text-2xl font-bold text-primary-text">{total}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-xs font-medium text-secondary-text">Awaiting Triage</p>
+                <p className="text-xs font-medium text-secondary-text">{t("op.awaitingTriage")}</p>
                 <p className="mt-1 text-2xl font-bold text-warning">{untriaged}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-xs font-medium text-secondary-text">Critical Priority</p>
+                <p className="text-xs font-medium text-secondary-text">{t("op.criticalPriority")}</p>
                 <p className="mt-1 text-2xl font-bold text-danger">{critical}</p>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4">
-                <p className="text-xs font-medium text-secondary-text">Active Departments</p>
+                <p className="text-xs font-medium text-secondary-text">{t("op.activeDepts")}</p>
                 <p className="mt-1 text-2xl font-bold text-gov-blue">{departments?.length ?? 0}</p>
               </CardContent>
             </Card>
@@ -179,8 +179,8 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
               <div className="flex items-center gap-3">
                 <LayoutDashboard className="h-5 w-5 text-emerald-700" />
                 <div>
-                  <p className="text-sm font-semibold text-primary-text">Open Issue Management</p>
-                  <p className="text-xs text-secondary-text">{untriaged} awaiting triage</p>
+                  <p className="text-sm font-semibold text-primary-text">{t("op.openIssues")}</p>
+                  <p className="text-xs text-secondary-text">{untriaged} {t("op.awaitingTriage")}</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-text" />
@@ -192,8 +192,8 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
               <div className="flex items-center gap-3">
                 <Map className="h-5 w-5 text-gov-blue" />
                 <div>
-                  <p className="text-sm font-semibold text-primary-text">Open Live Civic Map</p>
-                  <p className="text-xs text-secondary-text">Wards, markers &amp; hotspots</p>
+                  <p className="text-sm font-semibold text-primary-text">{t("op.openMap")}</p>
+                  <p className="text-xs text-secondary-text">{t("common.bhubaneswarPilot")}</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-text" />
@@ -205,8 +205,8 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
               <div className="flex items-center gap-3">
                 <ShieldAlert className="h-5 w-5 text-danger" />
                 <div>
-                  <p className="text-sm font-semibold text-primary-text">Emergency &amp; SOS Desk</p>
-                  <p className="text-xs text-secondary-text">Verify incidents &amp; broadcasts</p>
+                  <p className="text-sm font-semibold text-primary-text">{t("op.openSos")}</p>
+                  <p className="text-xs text-secondary-text">{t("nav.operator.emergencies")}</p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-text" />
@@ -218,7 +218,7 @@ export function OperatorDashboardPage({ mode = "command" }: { mode?: "command" |
             <Card>
               <CardHeader className="pb-1">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-secondary-text">
-                  Live Queue Distribution
+                  {t("op.queueDist")}
                 </h3>
               </CardHeader>
               <CardContent className="h-40">

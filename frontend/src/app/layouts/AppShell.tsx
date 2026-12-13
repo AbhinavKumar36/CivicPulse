@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { CivicPulseLogo, CivicPulseWordmark } from "@/components/shared/CivicPulseLogo";
+import type { TranslationKey } from "@/lib/i18n/translations";
 import { DemoRoleBanner } from "@/components/shared/DemoRoleBanner";
 import { civicApi } from "@/lib/api/client";
 import { useCivicWebSocket } from "@/lib/websocket/useCivicWebSocket";
@@ -25,32 +27,32 @@ import { cn } from "@/lib/utils";
 
 interface NavItem {
   to: string;
-  label: string;
+  labelKey: TranslationKey;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
 }
 
 const ROLE_NAV: Record<"citizen" | "operator" | "department" | "worker", NavItem[]> = {
   citizen: [
-    { to: "/citizen", label: "Home", icon: Home, end: true },
-    { to: "/citizen/report", label: "Report an Issue", icon: FilePlus2 },
-    { to: "/citizen/reports", label: "My Reports", icon: ClipboardList },
-    { to: "/citizen/map", label: "City Map", icon: Map },
-    { to: "/citizen/community", label: "Community", icon: Users },
-    { to: "/citizen/emergency", label: "Emergency Report", icon: AlertOctagon },
-    { to: "/citizen/profile", label: "Profile & Settings", icon: User },
+    { to: "/citizen", labelKey: "nav.citizen.home", icon: Home, end: true },
+    { to: "/citizen/report", labelKey: "nav.citizen.report", icon: FilePlus2 },
+    { to: "/citizen/reports", labelKey: "nav.citizen.reports", icon: ClipboardList },
+    { to: "/citizen/map", labelKey: "nav.citizen.map", icon: Map },
+    { to: "/citizen/community", labelKey: "nav.citizen.community", icon: Users },
+    { to: "/citizen/emergency", labelKey: "nav.citizen.emergency", icon: AlertOctagon },
+    { to: "/citizen/profile", labelKey: "nav.citizen.profile", icon: User },
   ],
   operator: [
-    { to: "/operator", label: "Command Center", icon: LayoutDashboard, end: true },
-    { to: "/operator/issues", label: "Issue Management", icon: Activity },
-    { to: "/operator/map", label: "Live Civic Map", icon: Map },
-    { to: "/operator/emergencies", label: "Emergency & SOS", icon: AlertOctagon },
+    { to: "/operator", labelKey: "nav.operator.command", icon: LayoutDashboard, end: true },
+    { to: "/operator/issues", labelKey: "nav.operator.issues", icon: Activity },
+    { to: "/operator/map", labelKey: "nav.operator.map", icon: Map },
+    { to: "/operator/emergencies", labelKey: "nav.operator.emergencies", icon: AlertOctagon },
   ],
   department: [
-    { to: "/department", label: "Department Overview", icon: Building2, end: true },
+    { to: "/department", labelKey: "nav.department.overview", icon: Building2, end: true },
   ],
   worker: [
-    { to: "/worker", label: "My Tasks", icon: HardHat, end: true },
+    { to: "/worker", labelKey: "nav.worker.tasks", icon: HardHat, end: true },
   ],
 };
 
@@ -70,6 +72,7 @@ export function AppShell({
   title: string;
   subtitle: string;
 }) {
+  const { t } = useLanguage();
   const navItems = ROLE_NAV[area];
   const { connected: rtConnected } = useCivicWebSocket();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -99,7 +102,7 @@ export function AppShell({
           }
         >
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{item.label}</span>
+          <span>{t(item.labelKey)}</span>
         </NavLink>
       );
     });
@@ -124,7 +127,7 @@ export function AppShell({
 
           <div className="mt-4 px-2">
             <span className="cp-role-label inline-flex items-center rounded-md bg-white/10 border border-amber-300/40 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200">
-              {ROLE_BADGE[area]}
+              {t(`role.badge.${area}` as TranslationKey) || ROLE_BADGE[area]}
             </span>
           </div>
 
@@ -138,13 +141,13 @@ export function AppShell({
               <span>
                 {health?.status === "ok"
                   ? rtConnected
-                    ? "Supabase Live"
-                    : "Supabase Connected"
-                  : "Connecting..."}
+                    ? t("common.liveSyncActive")
+                    : t("common.systemOnline")
+                  : t("common.connecting")}
               </span>
             </div>
             <p className="text-[11px] text-slate-300">
-              Bhubaneswar Pilot • 67 GeoJSON Wards Active
+              {t("common.bhubaneswarPilot")}
             </p>
           </div>
         </aside>
@@ -164,9 +167,11 @@ export function AppShell({
                 </button>
                 <div>
                   <h1 className="cp-topbar-title text-base sm:text-lg font-bold text-primary-text leading-tight">
-                    {title}
+                    {t(`app.${area}.title` as TranslationKey) || title}
                   </h1>
-                  <p className="text-xs text-secondary-text">{subtitle}</p>
+                  <p className="text-xs text-secondary-text">
+                    {t(`app.${area}.subtitle` as TranslationKey) || subtitle}
+                  </p>
                 </div>
               </div>
 
@@ -182,9 +187,9 @@ export function AppShell({
                 <span className="hidden sm:inline">
                   {health?.status === "ok"
                     ? rtConnected
-                      ? "Live Sync"
-                      : "Online"
-                    : "Connecting..."}
+                      ? t("common.liveSync")
+                      : t("common.online")
+                    : t("common.connecting")}
                 </span>
               </span>
             </div>
@@ -245,7 +250,7 @@ export function AppShell({
               }
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="truncate max-w-[68px]">{item.label}</span>
+              <span className="truncate max-w-[68px]">{t(item.labelKey)}</span>
             </NavLink>
           );
         })}

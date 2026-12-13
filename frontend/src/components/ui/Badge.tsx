@@ -1,3 +1,4 @@
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { cn } from "@/lib/utils";
 import type { IssuePriority, IssueStatus } from "@/types/civic";
 
@@ -21,6 +22,9 @@ const priorityStyles: Record<IssuePriority, string> = {
 };
 
 export function StatusBadge({ status }: { status: IssueStatus | string }) {
+  const { t } = useLanguage();
+  const key = `status.${status}` as Parameters<typeof t>[0];
+  const label = t(key);
   return (
     <span
       className={cn(
@@ -28,12 +32,14 @@ export function StatusBadge({ status }: { status: IssueStatus | string }) {
         statusStyles[status] || "bg-stone-100 text-stone-700 border-stone-200"
       )}
     >
-      {status.replace("_", " ")}
+      {label !== key ? label : status.replace("_", " ")}
     </span>
   );
 }
 
 export function PriorityBadge({ priority }: { priority: IssuePriority }) {
+  const { t } = useLanguage();
+  const key = `priority.${priority}` as Parameters<typeof t>[0];
   return (
     <span
       className={cn(
@@ -41,7 +47,7 @@ export function PriorityBadge({ priority }: { priority: IssuePriority }) {
         priorityStyles[priority]
       )}
     >
-      {priority}
+      {t(key)}
     </span>
   );
 }

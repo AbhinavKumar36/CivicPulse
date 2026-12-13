@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/app/layouts/AppShell";
 import { AccessibilityProvider } from "@/app/providers/AccessibilityProvider";
+import { LanguageProvider } from "@/app/providers/LanguageProvider";
 import { ToastProvider } from "@/app/providers/ToastProvider";
 import { CitizenCommunityPage } from "@/features/citizen/CitizenCommunityPage";
 import { CitizenEmergencyPage } from "@/features/citizen/CitizenEmergencyPage";
@@ -28,7 +29,8 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <AccessibilityProvider>
+    <LanguageProvider>
+      <AccessibilityProvider>
       <ToastProvider>
         <QueryClientProvider client={queryClient}>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -102,6 +104,7 @@ export function App() {
     </QueryClientProvider>
       </ToastProvider>
     </AccessibilityProvider>
+    </LanguageProvider>
   );
 }
 

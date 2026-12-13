@@ -1,4 +1,5 @@
 import { AlertCircle, Inbox, Loader2 } from "lucide-react";
+import { useLanguage } from "@/app/providers/LanguageProvider";
 import { Button } from "@/components/ui/Button";
 
 export function SkeletonCard() {
@@ -14,12 +15,14 @@ export function SkeletonCard() {
   );
 }
 
-export function LoadingState({ label = "Loading civic records..." }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const { t } = useLanguage();
+  const displayLabel = label || t("common.loading");
   return (
-    <div className="space-y-3" aria-busy="true" aria-label={label}>
+    <div className="space-y-3" aria-busy="true" aria-label={displayLabel}>
       <div className="flex items-center gap-2 text-xs font-medium text-secondary-text">
         <Loader2 className="h-4 w-4 animate-spin text-gov-blue" />
-        <span>{label}</span>
+        <span>{displayLabel}</span>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SkeletonCard />

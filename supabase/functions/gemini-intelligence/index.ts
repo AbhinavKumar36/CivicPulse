@@ -21,7 +21,7 @@ async function callGemini(prompt: string, responseSchemaHint: string) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 45000);
 
   try {
     const res = await fetch(
@@ -71,7 +71,7 @@ async function callGemini(prompt: string, responseSchemaHint: string) {
     return {
       ok: false,
       status: isAbort ? 504 : 500,
-      error: isAbort ? "Gemini request timed out after 15 seconds." : (err as Error).message,
+      error: isAbort ? "Gemini request timed out after 45 seconds." : (err as Error).message,
     };
   } finally {
     clearTimeout(timeout);

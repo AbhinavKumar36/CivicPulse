@@ -28,7 +28,17 @@ async function invokeGemini<T>(body: Record<string, unknown>): Promise<{ advisor
     body,
   });
   if (error) {
-    throw new Error(error.message || "Gemini Edge Function unavailable.");
+    let detail = error.message || "Gemini Edge Function unavailable.";
+    try {
+      const ctx = (error as { context?: Response }).context;
+      if (ctx && typeof ctx.json === "function") {
+        const errBody = await ctx.json();
+        if (errBody?.detail) detail = String(errBody.detail);
+      }
+    } catch {
+      // ignore parse error
+    }
+    throw new Error(detail);
   }
   if (data?.detail) {
     throw new Error(String(data.detail));
